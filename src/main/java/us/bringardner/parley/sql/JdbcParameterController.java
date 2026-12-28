@@ -28,8 +28,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellRenderer;
 
-import us.bringardner.parley.sql.datetime.DateAndClockFieldEditor;
-
 public class JdbcParameterController extends JPanel {
 
 	/**
@@ -259,7 +257,7 @@ public class JdbcParameterController extends JPanel {
 			 * 
 			 */
 			private static final long serialVersionUID = 1L;
-			DateAndClockFieldEditor editor = new DateAndClockFieldEditor();
+			DateFieldEditor editor = new DateFieldEditor();
 			boolean editingDate;
 			int row;
 
@@ -285,29 +283,15 @@ public class JdbcParameterController extends JPanel {
 					//System.out.println("row="+row+" typ="+p.type);
 					switch (p.type) {
 					case Date:
-						editor.setDate(objectToDate(value));
-						editor.setDateOnly(true);
-						editingDate = true;
-						ret = editor;
-						break;
 					case DateTime:
-						editor.setDate(objectToDate(value));
-						editor.setTimeOnly(false);
-						editor.setDateOnly(false);
-						editingDate = true;
-						ret = editor;
-						break;
 					case Time:
-						editor.setDate(objectToDate(value));
-						editor.setTimeOnly(true);
+						editor.setValue(p.type, objectToDate(value));
 						editingDate = true;
 						ret = editor;
 						break;
 					default:
-
 						break;
 					}
-					//System.out.println("setting row="+row+" typ="+p.type+" timeOnly="+editor.isTimeOnly()+" dateOnly="+editor.isDateOnly());
 
 				} 
 
