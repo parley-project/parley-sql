@@ -41,7 +41,7 @@ Formerly JdbcTool.
 
 ## Build
 
-Needs Java 11 or later, the Parley modules and SimpleChart (`us.bringardner:simplechart`)
+Needs Java 11 or later, the Parley modules and Parley Simple Chart
 installed in the local Maven repository.
 
     mvn package
