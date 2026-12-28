@@ -45,17 +45,17 @@ import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
 
-import com.bringardner.simplechart.BarSeries;
-import com.bringardner.simplechart.ChartPanel;
-import com.bringardner.simplechart.Dataset;
-import com.bringardner.simplechart.DefaultXLabelRenderer;
-import com.bringardner.simplechart.DefaultYLabelRenderer;
-import com.bringardner.simplechart.IDataset;
-import com.bringardner.simplechart.ISample;
-import com.bringardner.simplechart.ISeries;
-import com.bringardner.simplechart.LabelRenderer;
-import com.bringardner.simplechart.Series;
-import com.bringardner.simplechart.shape.MyShape;
+import us.bringardner.parley.simplechart.BarSeries;
+import us.bringardner.parley.simplechart.ChartPanel;
+import us.bringardner.parley.simplechart.Dataset;
+import us.bringardner.parley.simplechart.DefaultXLabelRenderer;
+import us.bringardner.parley.simplechart.DefaultYLabelRenderer;
+import us.bringardner.parley.simplechart.IDataset;
+import us.bringardner.parley.simplechart.ISample;
+import us.bringardner.parley.simplechart.ISeries;
+import us.bringardner.parley.simplechart.LabelRenderer;
+import us.bringardner.parley.simplechart.Series;
+import us.bringardner.parley.simplechart.shape.MyShape;
 import us.bringardner.parley.sql.ParleySqlApplication.PlotContext;
 
 import us.bringardner.simplechart.pie.PieChartPanel;

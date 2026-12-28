@@ -12,7 +12,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.border.EmptyBorder;
 
-import com.bringardner.simplechart.ISeries;
+import us.bringardner.parley.simplechart.ISeries;
 import java.awt.GridLayout;
 
 public class SelectSeriesDialog extends JDialog {

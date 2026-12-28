@@ -7,12 +7,12 @@ import java.text.NumberFormat;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.bringardner.simplechart.Dataset;
-import com.bringardner.simplechart.DefaultSampleLabelRenderer;
-import com.bringardner.simplechart.DefaultXLabelRenderer;
-import com.bringardner.simplechart.DefaultYLabelRenderer;
-import com.bringardner.simplechart.IDataset;
-import com.bringardner.simplechart.LabelRenderer;
+import us.bringardner.parley.simplechart.Dataset;
+import us.bringardner.parley.simplechart.DefaultSampleLabelRenderer;
+import us.bringardner.parley.simplechart.DefaultXLabelRenderer;
+import us.bringardner.parley.simplechart.DefaultYLabelRenderer;
+import us.bringardner.parley.simplechart.IDataset;
+import us.bringardner.parley.simplechart.LabelRenderer;
 import us.bringardner.parley.sql.ParleySqlApplication.PlotContext;
 
 

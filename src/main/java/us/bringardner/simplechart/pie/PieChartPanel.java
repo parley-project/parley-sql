@@ -9,9 +9,9 @@ import java.util.List;
 
 import javax.swing.ToolTipManager;
 
-import com.bringardner.simplechart.ChartPanel;
-import com.bringardner.simplechart.IDataset;
-import com.bringardner.simplechart.ISeries;
+import us.bringardner.parley.simplechart.ChartPanel;
+import us.bringardner.parley.simplechart.IDataset;
+import us.bringardner.parley.simplechart.ISeries;
 
 import us.bringardner.simplechart.pie.PieDataset.PieSlice;
 

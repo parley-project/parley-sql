@@ -9,9 +9,9 @@ import java.awt.geom.Arc2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
-import com.bringardner.simplechart.Dataset;
-import com.bringardner.simplechart.ISample;
-import com.bringardner.simplechart.ISeries;
+import us.bringardner.parley.simplechart.Dataset;
+import us.bringardner.parley.simplechart.ISample;
+import us.bringardner.parley.simplechart.ISeries;
 
 
 

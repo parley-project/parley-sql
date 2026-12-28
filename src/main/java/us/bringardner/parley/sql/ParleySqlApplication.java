@@ -118,10 +118,10 @@ import org.fife.ui.rsyntaxtextarea.folding.CurlyFoldParser;
 import org.fife.ui.rsyntaxtextarea.folding.FoldParserManager;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
-import com.bringardner.simplechart.DefaultSampleLabelRenderer;
-import com.bringardner.simplechart.DefaultXLabelRenderer;
-import com.bringardner.simplechart.DefaultYLabelRenderer;
-import com.bringardner.simplechart.LabelRenderer;
+import us.bringardner.parley.simplechart.DefaultSampleLabelRenderer;
+import us.bringardner.parley.simplechart.DefaultXLabelRenderer;
+import us.bringardner.parley.simplechart.DefaultYLabelRenderer;
+import us.bringardner.parley.simplechart.LabelRenderer;
 import us.bringardner.parley.sql.JdbcParameterController.Parameter;
 import us.bringardner.parley.sql.MacroController.SerchAndReplaceMacro;
 import us.bringardner.parley.sql.PagingModel.PagingListener;

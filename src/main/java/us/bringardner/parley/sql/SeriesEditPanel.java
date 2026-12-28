@@ -7,8 +7,8 @@ import javax.swing.JCheckBox;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
-import com.bringardner.simplechart.ISeries;
-import com.bringardner.simplechart.Series;
+import us.bringardner.parley.simplechart.ISeries;
+import us.bringardner.parley.simplechart.Series;
 
 public class SeriesEditPanel extends JPanel {
 
