@@ -47,7 +47,7 @@
 				<configuration>
 					<archive>
 						<manifest>
-							<mainClass>com.jdbctool.JdbcToolApplication</mainClass>
+							<mainClass>us.bringardner.parley.sql.ParleySqlApplication</mainClass>
 							<addClasspath>true</addClasspath>
 							<classpathPrefix>lib/</classpathPrefix>
 						</manifest>
