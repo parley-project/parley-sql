@@ -768,7 +768,6 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 	 */
 	private static final long serialVersionUID = 1L;
 	private static final String PARAMETER_INDICATOR = "-- PaReMeTeRs --";
-	private static final String INCLUDE = "--Include(";
 	private static final String MACRO_INDICATOR = "-- Macros  --";
 	private static final String PREF_LAST_DIR = "LAST_DIR";
 	private static final String PREF_AUTO_COMPLETE = "AUTO_COMPLETE";
@@ -3126,18 +3125,7 @@ as line_chart by dt
 
 		final String macros = getMacroString();
 		String ret = macros+sql;
-		int start = -1;
-
-		while( (start = ret.indexOf(INCLUDE)) >=0 ) {
-			StringBuilder buf = new StringBuilder();
-			int end = ret.indexOf(')',start);
-			if( end < 0 ) {
-				throw new IOException("Could not find ')' at end of iinclude");
-			} 
-
-			//  get file name
-			final String fn = ret.substring(start+INCLUDE.length(), end);
-			//System.out.println("fN = "+fn);
+		ret = SqlExpander.include(ret, fn -> {
 			// read file
 			FileSource myfile = FileSource.of(fn);
 			if( !myfile.exists() && file != null) {
@@ -3154,20 +3142,8 @@ as line_chart by dt
 
 				}				
 			}
-			String data = readFile(myfile);
-			// left side
-			if( start > 0 ) {
-				buf.append(ret.substring(0, start-1));	
-			}
-
-			//buf.append("-- begin injected from "+fn+"\n");
-			//insert data
-			buf.append(data);
-			//buf.append(" -- end injected from "+fn+"\n");
-			//  right
-			buf.append(ret.substring(end+1));
-			ret = buf.toString();
-		}
+			return readFile(myfile);
+		});
 
 
 		if( jdbcParameterPanel.getJdbcMacroController().isEnabled() ) {
