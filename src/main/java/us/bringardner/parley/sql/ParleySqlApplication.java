@@ -1343,7 +1343,7 @@ as line_chart by dt
 	private FileSource libDir;
 	private JMenuItem mntmRevertFile;
 
-	private FindDialog findDialog;
+	private FindPanel findPanel;
 
 	private static String defaultSqlDir;
 
@@ -1637,7 +1637,12 @@ as line_chart by dt
 		historyPanel2.add(historyButton, BorderLayout.EAST);
 
 		tabbedPane = new JTabbedPane();
-		tabbedPane.addTab("SQL", rsp);
+		// the find bar is above the editor, and hidden until it is asked for
+		findPanel = new FindPanel(sqlEditorPane);
+		JPanel editorPanel = new JPanel(new BorderLayout());
+		editorPanel.add(findPanel, BorderLayout.NORTH);
+		editorPanel.add(rsp, BorderLayout.CENTER);
+		tabbedPane.addTab("SQL", editorPanel);
 		splitPane_1.setLeftComponent(tabbedPane);
 		tabbedPane.setUI ( new MetalTabbedPaneUI ()
 		{
@@ -2694,15 +2699,7 @@ as line_chart by dt
 
 
 	protected void actionFind() {
-		if( findDialog == null ) {
-			findDialog = new FindDialog();
-		}
-		if( !findDialog.isVisible()) {
-			//findDialog.setLocationRelativeTo(e.getComponent());
-			findDialog.showDialog(sqlEditorPane);
-		}
-		
-		
+		findPanel.showPanel(false);
 	}
 
 	protected void actionCopyTableData() {
