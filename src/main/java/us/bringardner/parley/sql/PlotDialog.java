@@ -922,6 +922,10 @@ public class PlotDialog extends JDialog {
 			for (Object[] values : data.getRows()) {
 
 				row++;
+				// an empty (NULL) value is left out of the chart, not drawn as 0
+				if( !data.hasValue(values, dataField) || (!sliceByAxis && !data.hasValue(values, yAxisField)) ) {
+					continue;
+				}
 				// a pie slice label may be text
 				double yValue = sliceByAxis ? row : data.getNumber(values, yAxisField);
 				String name;

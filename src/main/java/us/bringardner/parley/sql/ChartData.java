@@ -105,6 +105,11 @@ class ChartData {
 		return typeNames[col-1];
 	}
 
+	/** False if the row has no value (NULL) in the column, so there is nothing to plot. */
+	boolean hasValue(Object[] row, int col) {
+		return row[col] != null;
+	}
+
 	/** A row's value as a number to plot; dates and times are milliseconds. */
 	double getNumber(Object[] row, int col) throws SQLException {
 		Object value = row[col];
@@ -121,9 +126,6 @@ class ChartData {
 			return ((java.util.Date) value).getTime();
 		}
 		if( value == null ) {
-			if( !time ) {
-				return 0;
-			}
 			throw new SQLException("Column "+getLabel(col)+" has a row with no value.");
 		}
 		String text = value.toString().trim();

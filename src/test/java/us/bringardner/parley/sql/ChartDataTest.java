@@ -1,5 +1,6 @@
 package us.bringardner.parley.sql;
 
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -45,5 +46,14 @@ public class ChartDataTest {
 		assertTrue(ParleySqlApplication.hasNoSql("-- a chart\n  \n/* and\nanother */"));
 		assertFalse(ParleySqlApplication.hasNoSql("/*\n*/\nselect 1"));
 		assertFalse(ParleySqlApplication.hasNoSql("select '/*' from t"));
+	}
+
+	@Test
+	public void anEmptyValueIsNotZero() {
+		ChartData data = data();
+		Object[] row = {null, null, 0, null};
+		assertFalse(data.hasValue(row, 1));
+		assertTrue(data.hasValue(row, 2));
+		assertThrows(SQLException.class, () -> data.getNumber(row, 1));
 	}
 }
