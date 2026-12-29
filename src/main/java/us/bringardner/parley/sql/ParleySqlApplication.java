@@ -892,15 +892,15 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 	}
 
 	public String lookForPlot(String sql,PlotContext ctx) throws SQLException {
-		String ret = sql;
 		/*
 plot  deviceName,amount
 as line_chart by dt
 		 */
 
-		Matcher matcher = plotPattern.matcher(sql);
+		PlotStatement found = PlotStatement.find(sql);
+		Matcher matcher = found.matcher;
 
-		if (matcher.find()) {
+		if (matcher != null) {
 			ctx.name = matcher.group("name");
 			ctx.data = matcher.group("data");
 			ctx.yaxis = matcher.group("yaxis");
@@ -921,10 +921,9 @@ as line_chart by dt
 			ctx.yformat = getFormatter(ctx,"yformat",matcher);
 			ctx.xformat = getFormatter(ctx,"xformat",matcher);
 			ctx.sampleFormat = getFormatter(ctx,"sampleformat",matcher);
-			ret = sql.substring(0, matcher.start())+sql.substring(matcher.end());		    		    
 		} 
 
-		return ret;
+		return found.sql;
 
 	}
 
