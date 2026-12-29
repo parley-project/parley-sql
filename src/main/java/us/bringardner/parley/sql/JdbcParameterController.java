@@ -68,6 +68,8 @@ public class JdbcParameterController extends JPanel {
 	public static ThreadSafeDateFormat dateFmt = new ThreadSafeDateFormat("MM/dd/yyyy");
 	public static ThreadSafeDateFormat dateTimeFmt = new ThreadSafeDateFormat("MM/dd/yyyy HH:mm:ss.SSS");
 	public static ThreadSafeDateFormat timeFmt = new ThreadSafeDateFormat("HH:mm:ss.SSS");
+	private static final ThreadSafeDateFormat dateTimeSecondsFmt = new ThreadSafeDateFormat("MM/dd/yyyy HH:mm:ss");
+	private static final ThreadSafeDateFormat timeSecondsFmt = new ThreadSafeDateFormat("HH:mm:ss");
 
 
 	/** Shown where a parameter has no value yet; it is sent as NULL. */
@@ -439,6 +441,12 @@ public class JdbcParameterController extends JPanel {
 			return null;
 		}
 		java.util.Date ret = formatFor(type).parseExactly(text);
+		if( ret == null && type == DATA_TYPE.DateTime ) {
+			// the milliseconds may be left off
+			ret = dateTimeSecondsFmt.parseExactly(text);
+		} else if( ret == null && type == DATA_TYPE.Time ) {
+			ret = timeSecondsFmt.parseExactly(text);
+		}
 		return ret == null ? value : ret;
 	}
 

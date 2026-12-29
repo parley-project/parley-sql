@@ -29,6 +29,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 
+import us.bringardner.parley.sql.LineEndings;
 import us.bringardner.parley.sql.ParleySqlApplication;
 
 public class LibraryPanel extends JPanel {
@@ -41,6 +42,8 @@ public class LibraryPanel extends JPanel {
 	private JCheckBox chckbxGlobal;
 	private FileSource file ;
 	private Library library = new Library();
+	// the file had Windows line endings
+	private boolean windowsLineEndings;
 	private String original = "";
 			
 	//private List<MacroPanel> macros = new ArrayList<>();
@@ -52,6 +55,7 @@ public class LibraryPanel extends JPanel {
 	public void setFile(FileSource file) throws IOException {
 		this.file = file;
 		library = new Library(file.getName(), ParleySqlApplication.readFile(file));
+		windowsLineEndings = LineEndings.isWindows(file);
 		updateMacroUi();
 		// as it would be saved, so a difference in layout alone isn't a change
 		original = library.toString();
@@ -264,7 +268,7 @@ public class LibraryPanel extends JPanel {
 		} else {
 			try {
 				String txt = library.toString();
-				write(txt, file.getOutputStream());
+				write(LineEndings.apply(txt, windowsLineEndings), file.getOutputStream());
 				original = txt;
 			} catch (Exception e) {
 				JOptionPane.showMessageDialog(this,e.getMessage(),"",JOptionPane.ERROR_MESSAGE);

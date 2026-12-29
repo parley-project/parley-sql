@@ -15,12 +15,22 @@ public class SqlPlaceholders {
 	 *        inside quotes and comments starting with #
 	 */
 	public static int count(String sql, boolean mySql) {
+		return count(sql, mySql, false);
+	}
+
+	/** @param postgres ?? is an operator, not two parameters */
+	public static int count(String sql, boolean mySql, boolean postgres) {
 		int count = 0;
 		int length = sql.length();
 		for (int idx = 0; idx < length; idx++) {
 			char ch = sql.charAt(idx);
 			if( ch == '?' ) {
-				count++;
+				if( postgres && sql.startsWith("??", idx) ) {
+					// how pgjdbc is told that a ? is an operator
+					idx++;
+				} else {
+					count++;
+				}
 			} else if( ch == '\'' || ch == '"' || ch == '`' ) {
 				// a doubled quote simply ends one quoted run and starts the next
 				for (idx++; idx < length && sql.charAt(idx) != ch; idx++) {

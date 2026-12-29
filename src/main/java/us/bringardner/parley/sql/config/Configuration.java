@@ -181,60 +181,6 @@ public class Configuration {
 		PasswordStore.removeUnused(profiles);
 	}
 
-	public static void main(String[] args) throws Exception {
-		//System.getProperties().list(System.out);
-		//System.exit(0);
-		Configuration config = getInstance();
-
-		display(config);
-		JarFileProfile p = new JarFileProfile();
-		p.setName("Test");
-		p.setPassword("password");
-		p.setUrl("url");
-		p.setUser("user");
-		p.setComment("comment");
-		JarFile j = new JarFile();
-		j.setDriver("driver");
-		j.setName("name");
-		j.setPath("path");
-		List<String> resources = new ArrayList<String>();
-		resources.add("res1");
-		resources.add("res2");
-		j.setResources(resources);
-		p.setJarFilePath(j.getName());
-
-		config.profiles.add(p);
-
-		p = new JarFileProfile();
-		p.setName("Test2");
-		p.setPassword("password");
-		p.setUrl("url");
-		p.setUser("user");
-
-
-		config.profiles.add(p);
-		config.save();
-
-	}
-
-	private static void display(Configuration config) {
-		System.out.println("config:"+config.getPageSize());
-		System.out.println("config:"+config.getAutoStartProfile());
-		List<JarFileProfile> p = config.getProfiles();
-		System.out.println("profile size="+p.size());
-		for (JarFileProfile pp : p) {
-			System.out.println("profile="+pp.getName());
-		}
-
-		List<JarFile> e = config.getExternalJars();
-		System.out.println("jars size="+e.size());
-		for (JarFile ee : e) {
-			System.out.println("profile="+ee.getName());
-		}
-	}
-
-
-
 	public boolean removeProfile(String nm) {
 		int pos = -1;
 		for(int idx=0,sz=profiles.size(); idx < sz && pos < 0 ; idx++ ) {

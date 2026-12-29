@@ -656,8 +656,10 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 			Statement ret = null;
 			String url = con.getUrl();
 			boolean mySql = url != null && (url.startsWith("jdbc:mysql:") || url.startsWith("jdbc:mariadb:"));
-			int placeholders = SqlPlaceholders.count(sql, mySql);
-			if( placeholders == 0) {
+			boolean postgres = url != null && url.startsWith("jdbc:postgresql:");
+			int placeholders = SqlPlaceholders.count(sql, mySql, postgres);
+			// only a prepared statement turns ?? back into ?
+			if( placeholders == 0 && !(postgres && sql.contains("??"))) {
 				if (scrollable && tmodel instanceof PagingModel) {
 					ret = getConnection().createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE);
 				} else {
@@ -1043,6 +1045,8 @@ as line_chart by dt
 	private JPanel contentPane;
 	private RSyntaxTextArea sqlEditorPane;
 	private FileSource file;
+	// the file being edited had Windows line endings
+	private boolean windowsLineEndings;
 	private FileSource dir;
 
 
@@ -3112,6 +3116,7 @@ as line_chart by dt
 			return;
 		}
 		file = null;
+		windowsLineEndings = false;
 		mntmRevertFile.setEnabled(false);
 		sqlEditorPane.setText("");
 		originalText = "";
@@ -3369,11 +3374,11 @@ as line_chart by dt
 		try {
 			out = new PrintStream(new BufferedOutputStream(tmp.getOutputStream()));
 			String text = sqlEditorPane.getText();
-			out.write(text.getBytes());
+			out.write(LineEndings.apply(text, windowsLineEndings).getBytes());
 			Parameter[] par = jdbcParameterPanel.getJdbcParameterController().getParameters();
 			SerchAndReplaceMacro[] macros = jdbcParameterPanel.getJdbcMacroController().getMacros();
 			if( par.length > 0 || macros.length > 0 ) {
-				out.print("\n"+SettingsBlock.write(par, macros));
+				out.print(LineEndings.apply("\n"+SettingsBlock.write(par, macros), windowsLineEndings));
 			}
 			// a PrintStream keeps its errors to itself: only what was written is saved
 			out.close();
@@ -3423,6 +3428,7 @@ as line_chart by dt
 	private void load(FileSource tmp) {
 		try {
 			String text = readFile(tmp);
+			windowsLineEndings = LineEndings.isWindows(tmp);
 			SettingsBlock.Saved saved = null;
 			try {
 				saved = SettingsBlock.read(text);
