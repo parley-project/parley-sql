@@ -1428,17 +1428,17 @@ as line_chart by dt
 
 		if (isMac ) {
 			addOSXKeyStrokes1(sqlEditorPane.getInputMap());
-		} else {
-			sqlEditorPane.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0), "run-sql");
-			sqlEditorPane.getActionMap().put("run-sql", new AbstractAction() {
-				private static final long serialVersionUID = 1L;
-
-				@Override
-				public void actionPerformed(ActionEvent e) {
-					actionExecute();
-				}
-			});
 		}
+
+		sqlEditorPane.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK), "run-sql");
+		sqlEditorPane.getActionMap().put("run-sql", new AbstractAction() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				runAtCursor();
+			}
+		});
 
 
 		sqlEditorPane.getActionMap().put("cut", new Action() {
@@ -1525,9 +1525,7 @@ as line_chart by dt
 				boolean keep = true;
 				if( e.isControlDown()) {
 					// P = 16,  F = 6 ,   S = 19
-					if( c == 3 && isMac ) {  //=c. Elsewhere Ctrl-C is copy, and F5 runs
-						actionExecute();
-					} else if( c == 6) {// 6 == F
+					if( c == 6) {// 6 == F
 						actionFind();
 						keep = false;
 					} else if( c == 16 ) { // P
@@ -1556,40 +1554,6 @@ as line_chart by dt
 					} else if( c == 19 ) { // S
 						actionSave();
 						keep = false;
-					} else if( c == 10 ) { // \n
-						// Squirrel type exec
-						try {
-							Document doc = sqlEditorPane.getDocument();
-							int dot = sqlEditorPane.getCaretPosition();
-							//  search up
-							String tmp  = doc.getText(0, doc.getLength());
-							if( tmp != null ) {
-								byte data [] = tmp.getBytes();
-								int top = dot;
-								while( top > 0 ) {
-									if( data[top] == '\n' && findNextChar(data,top,-1) == '\n') {
-										break;
-									}
-									top--;
-								}
-								int bot = dot;
-
-								while( bot < (data.length-1) ) {
-									if( data[bot] == '\n' && findNextChar(data,bot,1) == '\n') {
-										break;
-									}
-									bot++;
-								}
-								//  select the area
-								sqlEditorPane.select(top, bot);
-								// execute
-								execute();
-							}
-
-						} catch(BadLocationException ee) {
-
-						}
-						keep = false;
 					}
 				} else if(e.isAltDown()) {
 					if( c == 102) {// 102 == F
@@ -1603,15 +1567,6 @@ as line_chart by dt
 				}
 			}
 
-			private char findNextChar(byte[] data, int pos, int i) {
-				pos+=i;
-				int mx = data.length+1;
-				while(pos > 0 && pos < mx && Character.isWhitespace((char)data[pos]) && data[pos] != '\n') {
-					pos+=i;
-				}
-
-				return (char)data[pos];
-			}
 		});
 
 		RTextScrollPane rsp = new RTextScrollPane(sqlEditorPane);
@@ -3088,6 +3043,19 @@ as line_chart by dt
 		} catch (Exception e1) {
 			logError(e1, "Expanding SQL");
 		}
+	}
+
+	/** Ctrl-Enter: runs the selection, or the block of text the cursor is in. */
+	private void runAtCursor() {
+		if( sqlEditorPane.getSelectedText() == null ) {
+			int[] block = TextBlock.around(sqlEditorPane.getText(), sqlEditorPane.getCaretPosition());
+			if( block == null ) {
+				// nothing selected would run the whole editor
+				return;
+			}
+			sqlEditorPane.select(block[0], block[1]);
+		}
+		execute();
 	}
 
 	protected void actionExecute() {

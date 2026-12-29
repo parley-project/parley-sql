@@ -13,7 +13,8 @@ Formerly JdbcTool.
 ### Build large SQL in chunks
 
 - Select part of the editor and press **Execute** to run just that part.
-- **Ctrl-C** on a Mac, or **F5** on Windows and Linux, does the same as **Execute**.
+- **Ctrl-Enter** runs the selection, or with nothing selected the block of lines
+  around the cursor. Blank lines separate the blocks.
 - Save a repeating chunk as a macro in a library (Apache Velocity `#macro`, with
   parameters), then call it from your SQL wherever it is needed.
 - **Expand SQL** shows the full statement with every macro merged in.
