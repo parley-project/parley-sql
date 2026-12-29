@@ -2499,7 +2499,8 @@ as line_chart by dt
 		contentPane.add(northPanel, BorderLayout.NORTH);
 
 		JMenuBar menuBar = new JMenuBar();
-		if (Desktop.isDesktopSupported()) {
+		// only some systems (the Mac) have a menu bar for the whole application
+		if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.APP_MENU_BAR)) {
 			Desktop desktop = Desktop.getDesktop();
 			desktop.setDefaultMenuBar(menuBar);		    
 		} else {
