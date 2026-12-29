@@ -19,6 +19,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
+import us.bringardner.parley.core.NamedThreadFactory;
 
 public class VelocityController extends JPanel {
 
@@ -80,7 +81,7 @@ public class VelocityController extends JPanel {
 		editorPane.setCodeFoldingEnabled(true);
 
 		scrollPane.setViewportView(editorPane);
-		new Thread(new Runnable() {
+		new NamedThreadFactory("parley-sql-macro-label").newThread(new Runnable() {
 
 			@Override
 			public void run() {

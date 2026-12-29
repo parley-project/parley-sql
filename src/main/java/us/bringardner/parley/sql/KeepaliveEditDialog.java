@@ -21,6 +21,7 @@ import us.bringardner.parley.sql.config.JarFileProfile;
 import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.awt.event.ActionEvent;
+import us.bringardner.parley.core.NamedThreadFactory;
 
 public class KeepaliveEditDialog extends JDialog {
 
@@ -146,7 +147,7 @@ public class KeepaliveEditDialog extends JDialog {
 			profile.setKeepAliveTimeInSeconds(val*60);
 			profile.setKeepAliveSQL(dtrpnSelect.getText());
 			if( save ) {
-				new Thread(new Runnable() {
+				new NamedThreadFactory("parley-sql-save").daemon(false).newThread(new Runnable() {
 					
 					@Override
 					public void run() {

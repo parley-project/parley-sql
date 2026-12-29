@@ -143,6 +143,8 @@ import us.bringardner.parley.files.FileSource;
 import us.bringardner.parley.files.FileSourceFilter;
 import us.bringardner.parley.files.swing.RecentFileMenu;
 import us.bringardner.parley.core.BuildInfo;
+import us.bringardner.parley.core.NamedExecutors;
+import us.bringardner.parley.core.NamedThreadFactory;
 
 public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 
@@ -1082,7 +1084,7 @@ as line_chart by dt
 		// tells the splash screen to go away: the window is up, or it never will be
 		final AtomicBoolean done = new AtomicBoolean();
 
-		new Thread(new Runnable() {
+		new NamedThreadFactory("parley-sql-splash").daemon(false).newThread(new Runnable() {
 
 			@Override
 			public void run() {
@@ -1133,7 +1135,7 @@ as line_chart by dt
 			}
 		}).start();
 
-		new Thread(new Runnable() {
+		new NamedThreadFactory("parley-sql-window").daemon(false).newThread(new Runnable() {
 			@Override
 			public void run() {
 
@@ -2669,7 +2671,7 @@ as line_chart by dt
 		});
 
 		//  Thread to update the title
-		new Thread(new Runnable() {
+		new NamedThreadFactory("parley-sql-title").newThread(new Runnable() {
 
 			@Override
 			public void run() {
@@ -2842,7 +2844,7 @@ as line_chart by dt
 			}
 		}
 		tabbedPane.setSelectedIndex(0);
-		new Thread(keepalive).start();
+		NamedExecutors.start("parley-sql-keepalive", keepalive);
 		createAutoComplete();
 	}
 
