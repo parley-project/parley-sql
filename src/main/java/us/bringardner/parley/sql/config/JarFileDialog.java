@@ -86,6 +86,13 @@ public class JarFileDialog extends JDialog {
 		setLocationRelativeTo(null);
 		setBounds(100, 100, 698, 415);
 		setModal(true);
+		// the window's close button is a cancel, not an OK
+		addWindowListener(new java.awt.event.WindowAdapter() {
+			@Override
+			public void windowClosing(java.awt.event.WindowEvent e) {
+				cancel = true;
+			}
+		});
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
 		getContentPane().add(contentPanel, BorderLayout.CENTER);
@@ -313,17 +320,30 @@ public class JarFileDialog extends JDialog {
 		pathTextField.setText(file.getPath());
 		model.removeAllElements();
 
-		for(String s : file.getResources()) {
-			model.addElement(s);
+		// a downloaded driver has no resources
+		if( file.getResources() != null ) {
+			for(String s : file.getResources()) {
+				model.addElement(s);
+			}
 		}
 		setDrivers();
+		selectDriver(file.getDriver());
 		showDialog();
+	}
+
+	/** Choose this driver class, adding it to the choices if the jar didn't name it. */
+	private void selectDriver(String driver) {
+		if( driver != null && !driver.trim().isEmpty()) {
+			if( comboModel.getIndexOf(driver) < 0 ) {
+				comboModel.addElement(driver);
+			}
+			comboModel.setSelectedItem(driver);
+		}
 	}
 
 	private void setDrivers() {
 		String path = pathTextField.getText();
 		if( !path.equals(lastJar)) {
-			cancel = false;
 			String org = null;
 			if( comboModel.getSize() > 0 ) {
 				Object obj = comboModel.getSelectedItem();
@@ -355,12 +375,7 @@ public class JarFileDialog extends JDialog {
 					for (String s : lst) {
 						comboModel.addElement(s);
 					}
-					if( org == null) {
-						list.setSelectedIndex(0);
-					} else {
-						list.setSelectedValue(org, true);
-					}
-					list.updateUI();
+					selectDriver(org != null && lst.contains(org) ? org : null);
 				} catch (MalformedURLException e) {
 				} finally {
 					try {

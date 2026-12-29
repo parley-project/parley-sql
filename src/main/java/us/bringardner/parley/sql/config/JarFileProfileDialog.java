@@ -110,6 +110,7 @@ public class JarFileProfileDialog extends JDialog {
 	public JarFileProfile showDialog(JarFileProfile config) throws IOException {
 		initJdbcConfigFromPrefs();
 		this.profile = new JarFileProfile(config);
+		cancel = false;
 		String nm = config.getName();
 		if( nm != null ) {
 			if( profileComboModel.getIndexOf(nm) < 0 ) {
@@ -201,6 +202,13 @@ public class JarFileProfileDialog extends JDialog {
 	public JarFileProfileDialog() {
 		setModal(true);
 		//setAlwaysOnTop(true);
+		// the window's close button is a cancel, not an OK
+		addWindowListener(new java.awt.event.WindowAdapter() {
+			@Override
+			public void windowClosing(java.awt.event.WindowEvent e) {
+				cancel = true;
+			}
+		});
 		setModalityType(ModalityType.DOCUMENT_MODAL);
 		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 		setBounds(100, 100, 877, 711);
