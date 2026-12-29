@@ -26,12 +26,6 @@ public class CsvTest {
 	}
 
 	@Test
-	public void binaryIsWrittenInHex() {
-		assertEquals("\\x0001abff", Csv.field(new byte[] {0, 1, (byte)0xab, (byte)0xff}));
-		assertEquals("\\x", Csv.field(new byte[0]));
-	}
-
-	@Test
 	public void nullAndEmptyStayDifferent() {
 		assertEquals("", Csv.field(null));
 		assertEquals("\"\"", Csv.field(""));

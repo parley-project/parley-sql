@@ -534,7 +534,7 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 								myheaders[idx] = rmd.getColumnLabel(idx);
 								colWidths[idx]=(myheaders[idx].length());
 								try {
-									mytypes[idx] = Class.forName(rmd.getColumnClassName(idx));
+									mytypes[idx] = BinaryValue.columnClass(Class.forName(rmd.getColumnClassName(idx)));
 								} catch(Throwable e) {
 									mytypes[idx] = Object.class;
 								}
@@ -547,7 +547,7 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 								Object [] cols = new Object[myheaders.length];
 
 								for(int idx=1; idx <= colCount; idx++ ) {
-									cols[idx] = rs.getObject(idx);
+									cols[idx] = BinaryValue.of(rs.getObject(idx));
 									tot++;
 									if( mytypes[idx] == String.class) {
 										if( cols[idx] != null ) {
@@ -1856,6 +1856,14 @@ as line_chart by dt
 		table.setFillsViewportHeight(true);
 		table.setOpaque(true);
 		table.setAutoCreateRowSorter(true);
+		table.setDefaultRenderer(BinaryValue.class, new DefaultTableCellRenderer() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			protected void setValue(Object value) {
+				super.setValue(value instanceof BinaryValue ? ((BinaryValue) value).preview() : value);
+			}
+		});
 		table.setDefaultRenderer(Time.class, new DefaultTableCellRenderer() {
 
 			/**
@@ -3694,7 +3702,9 @@ as line_chart by dt
 									int labelWidth = fm.stringWidth(str)+10;
 									int width = labelWidth;
 									if( tmodel.getRowCount()>0) {
-										String val = ""+tmodel.getValueAt(0, idx);
+										Object first = tmodel.getValueAt(0, idx);
+										// the width of what is shown, not of all the hex
+										String val = first instanceof BinaryValue ? ((BinaryValue) first).preview() : ""+first;
 										width = Math.max(width,fm.stringWidth(val));
 									}
 

@@ -17,14 +17,6 @@ public class Csv {
 		if( value == null ) {
 			return "";
 		}
-		if( value instanceof byte[] ) {
-			// binary, written the way PostgreSQL shows it
-			StringBuilder hex = new StringBuilder("\\x");
-			for (byte b : (byte[]) value) {
-				hex.append(Character.forDigit((b >> 4) & 0xf, 16)).append(Character.forDigit(b & 0xf, 16));
-			}
-			return hex.toString();
-		}
 		String str = value.toString();
 		if( str.isEmpty() || str.indexOf(',') >= 0 || str.indexOf('"') >= 0
 				|| str.indexOf('\n') >= 0 || str.indexOf('\r') >= 0 ) {

@@ -169,7 +169,7 @@ public class PagingModel extends AbstractTableModel {
 				headers[idx] = lb;				
 				String clsName = md.getColumnClassName(idx);
 				try {
-					types[idx] = Class.forName(clsName);
+					types[idx] = BinaryValue.columnClass(Class.forName(clsName));
 				} catch (ClassNotFoundException e) {
 					types[idx] = String.class;
 				}
@@ -372,7 +372,7 @@ public class PagingModel extends AbstractTableModel {
 							list.add( myRs.getRow());
 							for (int col = 1; col < myHeaders.length; col++) {
 
-								Object val = myRs.getObject(col);
+								Object val = BinaryValue.of(myRs.getObject(col));
 								list.add(val);
 								if( widths != null ) {
 									if (val instanceof String) {

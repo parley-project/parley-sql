@@ -51,7 +51,7 @@ public class CsvExporter {
 				if( col > 1) {
 					out.print(',');
 				}
-				out.print(Csv.field(rs.getObject(col)));
+				out.print(Csv.field(BinaryValue.of(rs.getObject(col))));
 			}
 			out.println();
 			if( !keepGoing.test(++row)) {
