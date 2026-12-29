@@ -4,7 +4,6 @@ import java.awt.event.InputEvent;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
-import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.EventQueue;
 import java.awt.FlowLayout;
@@ -71,7 +70,6 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenu;
-import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -147,6 +145,7 @@ import us.bringardner.parley.core.NamedExecutors;
 import us.bringardner.parley.core.NamedThreadFactory;
 import us.bringardner.swing.progress.ProgressMonitorUpdater;
 import java.util.function.BooleanSupplier;
+import us.bringardner.swing.menu.StandardMenus;
 
 public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 
@@ -323,6 +322,24 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 			return !stillChanged.getAsBoolean();
 		}
 		return n == 0;
+	}
+
+	private void showAbout() {
+		JOptionPane.showMessageDialog(this, aboutText(), "About Parley SQL", JOptionPane.INFORMATION_MESSAGE);
+	}
+
+	/** Exit, or Command-Q: every window gets the chance to save first. */
+	private static boolean okToQuit() {
+		List<ParleySqlApplication> windows;
+		synchronized (ParleySqlApplication.class) {
+			windows = new ArrayList<>(procs);
+		}
+		for(ParleySqlApplication window : windows) {
+			if( !window.saveOrDiscard()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private static boolean controlPressed;
@@ -990,6 +1007,8 @@ as line_chart by dt
 			System.out.println(BuildInfo.versionReport(ARTIFACT));
 			return;
 		}
+		// before any window exists
+		StandardMenus.useScreenMenuBar("Parley SQL");
 
 
 		isMac = System.getProperty("os.name", "").toLowerCase().startsWith("mac");
@@ -2493,17 +2512,11 @@ as line_chart by dt
 		flowLayout.setAlignment(FlowLayout.LEFT);
 		contentPane.add(northPanel, BorderLayout.NORTH);
 
-		JMenuBar menuBar = new JMenuBar();
-		// only some systems (the Mac) have a menu bar for the whole application
-		if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.APP_MENU_BAR)) {
-			Desktop desktop = Desktop.getDesktop();
-			desktop.setDefaultMenuBar(menuBar);		    
-		} else {
-			northPanel.add(menuBar);
-		}
+		StandardMenus menus = new StandardMenus("Parley SQL")
+				.about(this::showAbout)
+				.quit(ParleySqlApplication::okToQuit);
 
-		JMenu mnFile = new JMenu("File");
-		menuBar.add(mnFile);
+		JMenu mnFile = menus.file;
 
 		JMenuItem mntmNew = new JMenuItem("New");
 		mntmNew.addActionListener(new ActionListener() {
@@ -2552,8 +2565,7 @@ as line_chart by dt
 		//JSeparator separator = new JSeparator();
 		//mnFile.add(separator);
 
-		JMenu mnEdit = new JMenu("Edit");
-		menuBar.add(mnEdit);
+		JMenu mnEdit = menus.edit;
 
 		JMenuItem mntmFormat = new JMenuItem("Format SQL");
 		// Control on every system, the Mac too
@@ -2566,7 +2578,6 @@ as line_chart by dt
 		mnEdit.add(mntmFormat);
 
 		JMenu mnLibrary = new JMenu("Library");
-		menuBar.add(mnLibrary);
 
 		JMenuItem mntmNewLibrary = new JMenuItem("New");
 		mntmNewLibrary.addActionListener(new ActionListener() {
@@ -2587,7 +2598,6 @@ as line_chart by dt
 
 
 		JMenu databaseMenu = new JMenu("Database");
-		menuBar.add(databaseMenu);
 
 		JMenuItem mntmNewWindow = new JMenuItem("New Window");
 		mntmNewWindow.addActionListener(new ActionListener() {
@@ -2622,14 +2632,8 @@ as line_chart by dt
 		databaseMenu.add(mntmEditKeepalive);
 
 
-		JMenu helpMenu = new JMenu("Help");
-		menuBar.add(helpMenu);
-
-		JMenuItem mntmAbout = new JMenuItem("About Parley SQL");
-		mntmAbout.addActionListener(e -> JOptionPane.showMessageDialog(this, aboutText(),
-				"About Parley SQL", JOptionPane.INFORMATION_MESSAGE));
-		helpMenu.add(mntmAbout);
-
+		// File gets Exit and Help gets About here; on a Mac they go to the application menu
+		menus.install(this, mnLibrary, databaseMenu);
 
 		JButton btn = new JButton("Expand SQL");
 		northPanel.add(btn);
