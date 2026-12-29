@@ -89,6 +89,11 @@ public class Table {
 		return primaryKey;
 	}
 
+	/** Whether what SQL is written from, the columns and the key, has been read. */
+	public boolean isRead() {
+		return columns != null && primaryKey != null;
+	}
+
 	public void refresh() {
 		// the key and the indexes hold the old columns, so they go too
 		columns = null;

@@ -1342,6 +1342,8 @@ as line_chart by dt
 	private AutoCompletion autoComplete;
 	private JTree databaseTree;
 	private TreeLoader treeLoader;
+	/** How the database wants names written; read with the tree, as asking can be slow. */
+	private volatile SqlNames sqlNames;
 	private JTextField pageSizeField;
 	private JLabel messageLabel;
 	private JButton btnPageUp;
@@ -2332,9 +2334,14 @@ as line_chart by dt
 
 				try {
 					TreePath[] sel = databaseTree.getSelectionPaths();
+					// reading a table here would hold up the screen, so there is nothing to drag
+					// yet; it can be dragged once it has been read
+					if( sel != null && !readForDrag(sel) ) {
+						return null;
+					}
 					if( sel != null ) {
 						StringBuffer buff = new StringBuffer();
-						SqlNames names = new SqlNames(getConnection().getMetaData());
+						SqlNames names = sqlNames != null ? sqlNames : new SqlNames(getConnection().getMetaData());
 
 						for (TreePath tp : sel) {
 							Object comp = tp.getLastPathComponent();
@@ -3048,8 +3055,30 @@ as line_chart by dt
 	}
 
 	/** Reads what is under a node: counting its children does that. */
-	private void read(Object node) {
+	private void read(Object node) throws SQLException {
 		((TreeNode)node).getChildCount();
+		if( node instanceof TableMutableTreeNode ) {
+			// SQL made by dragging the table needs the key too
+			((TableMutableTreeNode)node).getTable().getPrimaryKey();
+		}
+	}
+
+	/** True if every selected table has been read; starts reading those that haven't. */
+	private boolean readForDrag(TreePath[] selected) {
+		boolean ready = true;
+		for (TreePath path : selected) {
+			if( path.getLastPathComponent() instanceof TableMutableTreeNode ) {
+				Table table = ((TableMutableTreeNode)path.getLastPathComponent()).getTable();
+				if( !table.isRead() ) {
+					ready = false;
+					treeLoader.load(path, () -> {
+						table.getColumns();
+						table.getPrimaryKey();
+					}, () -> { });
+				}
+			}
+		}
+		return ready;
 	}
 
 	private void reread(Object node) throws SQLException {
@@ -3057,8 +3086,10 @@ as line_chart by dt
 			((SchemaMutableTreeNode)node).refresh();
 		} else if( node instanceof TableMutableTreeNode ) {
 			((TableMutableTreeNode)node).refresh();
+			((TableMutableTreeNode)node).getTable().getPrimaryKey();
 		} else if( node instanceof DatabaseMutableTreeNode ) {
 			try {
+				sqlNames = new SqlNames(getConnection().getMetaData());
 				((DatabaseMutableTreeNode)node).refresh(getConnection());
 			} catch (SQLException e) {
 				SwingUtilities.invokeLater(() -> logError(e, "Reading the database"));
