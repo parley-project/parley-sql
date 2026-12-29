@@ -17,8 +17,6 @@ import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.RootPaneContainer;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import javax.swing.plaf.ColorUIResource;
 
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 
@@ -43,7 +41,6 @@ final class Look {
 	/** Call once, before any window is created. */
 	static void install() {
 		GradientLook.install(PREFS);
-		colorTabs();
 		ParleyBrand.installDefaultWindowIcons(null);
 		if( Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE)) {
 			Taskbar.getTaskbar().setIconImage(ParleyBrand.icon(512));
@@ -58,27 +55,10 @@ final class Look {
 
 	static void showSettings(Window owner) {
 		if( SettingsDialog.showDialog(owner, PREFS)) {
-			colorTabs();
 			for (Window window : Window.getWindows()) {
-				SwingUtilities.updateComponentTreeUI(window);
 				styleEditors(window);
 			}
 		}
-	}
-
-	/**
-	 * The tabs in the theme's colors.  The gradient look leaves them alone, and outside macOS they
-	 * would stay pale blue, too pale for a dark theme's text.  macOS draws its own.
-	 */
-	static void colorTabs() {
-		if( UIManager.getLookAndFeel().getName().equals("Mac OS X")) {
-			return;
-		}
-		Theme theme = Theme.current();
-		UIManager.put("TabbedPane.contentOpaque", Boolean.FALSE);
-		UIManager.put("TabbedPane.selected", new ColorUIResource(theme.getStart()));
-		UIManager.put("TabbedPane.unselectedBackground", new ColorUIResource(theme.getEnd()));
-		UIManager.put("TabbedPane.contentAreaColor", new ColorUIResource(theme.getStart()));
 	}
 
 	private static void dress(Window window) {
