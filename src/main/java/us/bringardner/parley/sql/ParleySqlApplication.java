@@ -3331,8 +3331,8 @@ as line_chart by dt
 		PrintStream out = null;
 		try {
 			out = new PrintStream(new BufferedOutputStream(tmp.getOutputStream()));
-			originalText = sqlEditorPane.getText();
-			out.write(sqlEditorPane.getText().getBytes());
+			String text = sqlEditorPane.getText();
+			out.write(text.getBytes());
 			Parameter[] par = jdbcParameterPanel.getJdbcParameterController().getParameters();
 			if( par.length > 0 ) {
 				out.println("\n"+PARAMETER_INDICATOR);
@@ -3347,6 +3347,12 @@ as line_chart by dt
 					out.println("--"+ma.target+"~"+ma.value);
 				}
 			}
+			// a PrintStream keeps its errors to itself: only what was written is saved
+			out.close();
+			if( out.checkError()) {
+				throw new IOException("The file could not be written");
+			}
+			originalText = text;
 			setTitle(tmp.getName());
 		} catch (IOException e) {
 			logError(e, "Can't save to "+tmp);
