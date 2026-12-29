@@ -294,6 +294,10 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 
 		procs.remove(p);
 		p.keepalive.stop();
+		if( p.tmodel instanceof PagingModel ) {
+			// not here: it waits if an export is still reading the result
+			Background.run(((PagingModel)p.tmodel)::close);
+		}
 		p.dispose();
 
 		if( procs.size() == 0 ) {
@@ -575,7 +579,9 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 				} catch (Throwable e2) {
 					error = e2;
 				} finally {
-					if (!(tmodel instanceof PagingModel)) {
+					// the paging model keeps its result open, and closes it with its statement
+					if (rs == null || !(tmodel instanceof PagingModel)
+							|| ((PagingModel)tmodel).getResultSet() != rs) {
 						try {
 							rs.close();
 						} catch (Exception e) {
@@ -668,9 +674,14 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 					pstmt = getConnection().prepareStatement(sql);
 				}
 
-				for(int par=0; par < params.length && par < placeholders; par++ ) {
-					Parameter p = params[par];
-					pstmt.setObject(par+1, p.getValue());
+				try {
+					for(int par=0; par < params.length && par < placeholders; par++ ) {
+						Parameter p = params[par];
+						pstmt.setObject(par+1, p.getValue());
+					}
+				} catch (SQLException e) {
+					closeQuietly(pstmt);
+					throw e;
 				}
 				ret = pstmt;
 			}

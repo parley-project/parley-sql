@@ -15,6 +15,7 @@ import java.awt.event.KeyAdapter;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -83,6 +84,40 @@ public class PagingModel extends AbstractTableModel {
 		return cursorLock;
 	}
 
+	/**
+	 * Closes the result and the statement that made it. The model keeps both open,
+	 * for paging, until the result is replaced or this is called.
+	 */
+	public void close() {
+		synchronized (cursorLock) {
+			loadGeneration++;
+			closeResult();
+		}
+	}
+
+	// call while holding cursorLock
+	private void closeResult() {
+		if( rs == null ) {
+			return;
+		}
+		Statement statement = null;
+		try {
+			statement = rs.getStatement();
+		} catch (Exception e) {
+		}
+		try {
+			rs.close();
+		} catch (Exception e) {
+		}
+		try {
+			if( statement != null ) {
+				statement.close();
+			}
+		} catch (Exception e) {
+		}
+		rs = null;
+	}
+
 	public void setResultSet(ResultSet rs1, int[] colWidths ) throws SQLException {
 		synchronized (cursorLock) {
 			setResultSet0(rs1, colWidths);
@@ -90,11 +125,8 @@ public class PagingModel extends AbstractTableModel {
 	}
 
 	private void setResultSet0(ResultSet rs1, int[] colWidths ) throws SQLException {
-		if( rs != null ) {
-			try {
-				rs.close();
-			} catch (Exception e) {
-			}
+		if( rs != rs1 ) {
+			closeResult();
 		}
 		rs = rs1;
 		max = page= pages = 0;
@@ -587,13 +619,7 @@ public class PagingModel extends AbstractTableModel {
 		upButton.setEnabled(false);
 		// drop the previous result so its rows aren't shown under the update count
 		synchronized (cursorLock) {
-			if( rs != null ) {
-				try {
-					rs.close();
-				} catch (Exception e) {
-				}
-				rs = null;
-			}
+			closeResult();
 			data = new ArrayList<>();
 		}
 		truncated = false;
