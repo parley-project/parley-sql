@@ -146,6 +146,7 @@ import us.bringardner.parley.core.BuildInfo;
 import us.bringardner.parley.core.NamedExecutors;
 import us.bringardner.parley.core.NamedThreadFactory;
 import us.bringardner.swing.progress.ProgressMonitorUpdater;
+import java.util.function.BooleanSupplier;
 
 public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 
@@ -269,49 +270,8 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 	}
 
 	private synchronized static void close(ParleySqlApplication p) {
-		if( p.hasChanged()) {
-			Object[] options = {"Close anyway","Save then close","Cancel"};
-			int n = JOptionPane.showOptionDialog(p,
-					"There are unsaved changes in your SQL",
-					"Warning",
-					JOptionPane.YES_NO_CANCEL_OPTION,
-					JOptionPane.DEFAULT_OPTION,
-					null,
-					options,
-					options[1]);  
-
-			switch(n  ) {
-			// close anyway
-			case 0: break;
-			// save and continue
-			case 1: p.actionSave();break;
-			// Cancle
-			case 2: return;
-			}
-		}
-
-		for(LibraryPanel l : p.libraries) {
-			if( l.hasChanged()) {
-				Object[] options = {"Close anyway","Save then close","Cancel"};
-				int n = JOptionPane.showOptionDialog(p,
-						l.getLibrary().getName()+" has unsaved changes.",
-						"Warning",
-						JOptionPane.YES_NO_CANCEL_OPTION,
-						JOptionPane.DEFAULT_OPTION,
-						null,
-						options,
-						options[1]);  
-
-				switch(n  ) {
-				// close anyway
-				case 0: break;
-				// save and continue
-				case 1: l.actionSave();
-				break;
-				// Cancle
-				case 2: return;
-				}
-			}
+		if( !p.saveOrDiscard()) {
+			return;
 		}
 
 		if( procs.size() == 1) {
@@ -319,22 +279,15 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 			int n = JOptionPane.showOptionDialog(p,
 					"Closing this window will cause the application to exit.",
 					"Warning",
-					JOptionPane.YES_NO_CANCEL_OPTION,
+					JOptionPane.YES_NO_OPTION,
 					JOptionPane.DEFAULT_OPTION,
 					null,
 					options,
-					options[1]);  
-
-			switch(n  ) {
-			// close anyway
-			case 0: break;
-			// save and continue
-			case 1: p.actionSave();break;
-			// Cancle
-			case 2: return;
+					options[1]);
+			// Cancel, or the dialog was closed
+			if( n != 0 ) {
+				return;
 			}
-
-
 		}
 
 		procs.remove(p);
@@ -345,6 +298,31 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 			System.exit(0);
 		}
 
+	}
+
+	/** Offers to save what isn't saved in this window.  False to leave things as they are. */
+	private boolean saveOrDiscard() {
+		if( hasChanged() && !askToSave("There are unsaved changes in your SQL", this::actionSave, this::hasChanged)) {
+			return false;
+		}
+		for(LibraryPanel l : libraries) {
+			if( l.hasChanged() && !askToSave(l.getLibrary().getName()+" has unsaved changes.", l::actionSave, l::hasChanged)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private boolean askToSave(String message, Runnable save, BooleanSupplier stillChanged) {
+		Object[] options = {"Close anyway","Save then close","Cancel"};
+		int n = JOptionPane.showOptionDialog(this, message, "Warning",
+				JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.DEFAULT_OPTION, null, options, options[1]);
+		if( n == 1 ) {
+			save.run();
+			// still unsaved: the save failed, or choosing a file was cancelled
+			return !stillChanged.getAsBoolean();
+		}
+		return n == 0;
 	}
 
 	private static boolean controlPressed;
