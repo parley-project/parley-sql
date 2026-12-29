@@ -1536,9 +1536,6 @@ as line_chart by dt
 					if( c=='s') {
 					e.consume();
 					actionSave();
-					} else if( c == 'f' ) {
-						e.consume();
-						actionFind();
 					}
 					
 				} else {
@@ -1666,6 +1663,7 @@ as line_chart by dt
 		editorPanel.add(findPanel, BorderLayout.NORTH);
 		editorPanel.add(rsp, BorderLayout.CENTER);
 		tabbedPane.addTab("SQL", editorPanel);
+		bindFindKey();
 		splitPane_1.setLeftComponent(tabbedPane);
 		tabbedPane.setUI ( new MetalTabbedPaneUI ()
 		{
@@ -2676,6 +2674,28 @@ as line_chart by dt
 		postInit();
 	}
 
+
+	/**
+	 * Command-F on a Mac, Control-F elsewhere, wherever the cursor is in the window.  As the key
+	 * goes down: a Mac often doesn't report a key coming up while Command is held.
+	 */
+	private void bindFindKey() {
+		KeyStroke find = KeyStroke.getKeyStroke(KeyEvent.VK_F, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx());
+		getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(find, "find");
+		sqlEditorPane.getInputMap().put(find, "find");
+		javax.swing.Action show = new javax.swing.AbstractAction() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				// the find bar is with the editor, on the first tab
+				tabbedPane.setSelectedIndex(0);
+				actionFind();
+			}
+		};
+		getRootPane().getActionMap().put("find", show);
+		sqlEditorPane.getActionMap().put("find", show);
+	}
 
 	protected void actionFind() {
 		findPanel.showPanel(false);
