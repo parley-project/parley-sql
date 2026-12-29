@@ -59,9 +59,6 @@ public class CheckBoxNodeRenderer implements TreeCellRenderer {
 	private final DefaultTreeCellRenderer defaultRenderer =
 		new DefaultTreeCellRenderer();
 
-	private final Color selectionForeground, selectionBackground;
-	private final Color textForeground, textBackground;
-
 	protected CheckBoxNodePanel getPanel() {
 		return panel;
 	}
@@ -73,11 +70,6 @@ public class CheckBoxNodeRenderer implements TreeCellRenderer {
 		final Boolean focusPainted =
 			(Boolean) UIManager.get("Tree.drawsFocusBorderAroundIcon");
 		panel.check.setFocusPainted(focusPainted != null && focusPainted);
-
-		selectionForeground = UIManager.getColor("Tree.selectionForeground");
-		selectionBackground = UIManager.getColor("Tree.selectionBackground");
-		textForeground = UIManager.getColor("Tree.textForeground");
-		textBackground = UIManager.getColor("Tree.textBackground");
 	}
 
 	// -- TreeCellRenderer methods --
@@ -102,6 +94,12 @@ public class CheckBoxNodeRenderer implements TreeCellRenderer {
 		panel.check.setSelected(false);
 
 		panel.setEnabled(tree.isEnabled());
+
+		// read each time: the theme can be changed while the window is open
+		final Color selectionForeground = UIManager.getColor("Tree.selectionForeground");
+		final Color selectionBackground = UIManager.getColor("Tree.selectionBackground");
+		final Color textForeground = UIManager.getColor("Tree.textForeground");
+		final Color textBackground = UIManager.getColor("Tree.textBackground");
 
 		if (selected) {
 			panel.setForeground(selectionForeground);

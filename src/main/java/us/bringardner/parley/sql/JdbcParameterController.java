@@ -249,6 +249,8 @@ public class JdbcParameterController extends JPanel {
 				} else {
 					label.setText(value.toString());
 				}
+				// the label isn't in the window, so it doesn't follow a change of theme by itself
+				label.setForeground(table.getForeground());
 				return label;
 			}
 		});

@@ -63,6 +63,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.swing.Action;
+import java.awt.image.BufferedImage;
 import javax.swing.ImageIcon;
 import javax.swing.InputMap;
 import javax.swing.JButton;
@@ -140,6 +141,7 @@ import us.bringardner.parley.sql.library.LibraryPanel;
 import us.bringardner.parley.files.FileSource;
 import us.bringardner.parley.files.FileSourceFilter;
 import us.bringardner.parley.files.swing.RecentFileMenu;
+import us.bringardner.parley.brand.ParleyBrand;
 import us.bringardner.parley.core.BuildInfo;
 import us.bringardner.parley.core.NamedExecutors;
 import us.bringardner.parley.core.NamedThreadFactory;
@@ -326,7 +328,8 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 	}
 
 	private void showAbout() {
-		JOptionPane.showMessageDialog(this, aboutText(), "About Parley SQL", JOptionPane.INFORMATION_MESSAGE);
+		JOptionPane.showMessageDialog(this, aboutText(), "About Parley SQL", JOptionPane.INFORMATION_MESSAGE,
+				new ImageIcon(ParleyBrand.icon(128)));
 	}
 
 	/** Exit, or Command-Q: every window gets the chance to save first. */
@@ -1010,6 +1013,7 @@ as line_chart by dt
 		}
 		// before any window exists
 		StandardMenus.useScreenMenuBar("Parley SQL");
+		Look.install();
 
 
 		isMac = System.getProperty("os.name", "").toLowerCase().startsWith("mac");
@@ -1087,23 +1091,15 @@ as line_chart by dt
 
 			@Override
 			public void run() {
-				ImageIcon icon = new ImageIcon(ParleySqlApplication.class.getResource("/images/Splash.gif"));
-				int sz = 500;
-				double h = icon.getIconHeight();
-				double w = icon.getIconWidth();
-				double ratio = h/w;
-
-				Image img = icon.getImage().getScaledInstance(sz,(int) (sz*ratio),  java.awt.Image.SCALE_SMOOTH);
-				icon = new ImageIcon(img);
-
-				final JLabel label = new JLabel(icon);
+				BufferedImage hero = ParleyBrand.hero();
+				int height = 600;
+				int width = height*hero.getWidth()/hero.getHeight();
+				final JLabel label = new JLabel(new ImageIcon(hero.getScaledInstance(width, height, java.awt.Image.SCALE_SMOOTH)));
 
 				final JFrame f = new JFrame("Parley SQL");
-				sz *= 0.90;
-				f.setSize(sz,(int) (sz*ratio));
-
 				f.setUndecorated(true);
 				f.getContentPane().add(label);
+				f.pack();
 				f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 				f.setLocationRelativeTo(null);
 				SwingUtilities.invokeLater(new Runnable() {
@@ -2518,6 +2514,7 @@ as line_chart by dt
 
 		StandardMenus menus = new StandardMenus("Parley SQL")
 				.about(this::showAbout)
+				.settings(() -> Look.showSettings(this))
 				.quit(ParleySqlApplication::okToQuit);
 
 		JMenu mnFile = menus.file;
@@ -3718,25 +3715,25 @@ as line_chart by dt
 			int pg = ((PagingModel)tmodel).getPageOffset()+1;
 
 			if(  pg < pageCount) {
-				btnPageDown.setForeground(Color.BLUE);
-				btnPageToEnd.setForeground(Color.BLUE);
+				btnPageDown.setForeground(Look.pageArrow(true));
+				btnPageToEnd.setForeground(Look.pageArrow(true));
 				btnPageDown.setEnabled(true);
 				btnPageToEnd.setEnabled(true);
 
 			} else {
-				btnPageDown.setForeground(Color.BLACK);
-				btnPageToEnd.setForeground(Color.BLACK);
+				btnPageDown.setForeground(Look.pageArrow(false));
+				btnPageToEnd.setForeground(Look.pageArrow(false));
 				btnPageDown.setEnabled(false);
 				btnPageToEnd.setEnabled(false);
 			}
 			if(  pg > 1) {
-				btnPageUp.setForeground(Color.BLUE);
-				btnPageToStart.setForeground(Color.BLUE);
+				btnPageUp.setForeground(Look.pageArrow(true));
+				btnPageToStart.setForeground(Look.pageArrow(true));
 				btnPageUp.setEnabled(true);
 				btnPageToStart.setEnabled(true);
 			} else {
-				btnPageUp.setForeground(Color.BLACK);
-				btnPageToStart.setForeground(Color.BLACK);
+				btnPageUp.setForeground(Look.pageArrow(false));
+				btnPageToStart.setForeground(Look.pageArrow(false));
 				btnPageUp.setEnabled(false);
 				btnPageToStart.setEnabled(false);
 			}
