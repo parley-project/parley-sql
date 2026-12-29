@@ -142,6 +142,7 @@ import us.bringardner.parley.sql.library.LibraryPanel;
 import us.bringardner.parley.files.FileSource;
 import us.bringardner.parley.files.FileSourceFilter;
 import us.bringardner.parley.files.swing.RecentFileMenu;
+import us.bringardner.parley.core.BuildInfo;
 
 public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 
@@ -990,11 +991,24 @@ as line_chart by dt
 
 	static boolean isMac = false;
 
+	private static final String ARTIFACT = "parley-sql";
+
+	/** The version, commit and build time, from the jar. */
+	static String aboutText() {
+		BuildInfo build = BuildInfo.of(ARTIFACT);
+		return "Parley SQL " + build.getVersion() + "\n" + build.getDetail();
+	}
+
 	/**
 	 * Launch the application.
 	 * @throws InterruptedException 
 	 */
 	public static void main(String[] args) throws Exception {
+
+		if (Arrays.asList(args).contains("--version")) {
+			System.out.println(BuildInfo.versionReport(ARTIFACT));
+			return;
+		}
 
 
 		isMac = System.getProperty("os.name", "").toLowerCase().startsWith("mac");
@@ -2625,6 +2639,15 @@ as line_chart by dt
 		});
 
 		databaseMenu.add(mntmEditKeepalive);
+
+
+		JMenu helpMenu = new JMenu("Help");
+		menuBar.add(helpMenu);
+
+		JMenuItem mntmAbout = new JMenuItem("About Parley SQL");
+		mntmAbout.addActionListener(e -> JOptionPane.showMessageDialog(this, aboutText(),
+				"About Parley SQL", JOptionPane.INFORMATION_MESSAGE));
+		helpMenu.add(mntmAbout);
 
 
 		JButton btn = new JButton("Expand SQL");
