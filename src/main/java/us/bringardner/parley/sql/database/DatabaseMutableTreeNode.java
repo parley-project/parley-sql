@@ -13,7 +13,8 @@ import us.bringardner.parley.sql.config.JarFileProfile;
 
 public class DatabaseMutableTreeNode  implements MutableTreeNode {
 
-	private List<SchemaMutableTreeNode> dbs;
+	// replaced, never changed, so the screen can read it while it is being read again
+	private volatile List<SchemaMutableTreeNode> dbs = new ArrayList<>();
 	private String name;
 
 	public DatabaseMutableTreeNode(String name, JarFileProfile md) throws SQLException {
@@ -22,18 +23,23 @@ public class DatabaseMutableTreeNode  implements MutableTreeNode {
 		initDatabase(md);
 	}
 
+	/** With nothing under it until {@link #refresh} reads the database. */
+	public DatabaseMutableTreeNode(String name) {
+		this.name = name;
+	}
+
 	public String toString() {
 		return name;
 	}
 
 	private void initDatabase(JarFileProfile md) throws SQLException {
-		dbs = new ArrayList<>();
+		List<SchemaMutableTreeNode> found = new ArrayList<>();
 		ResultSet rs = md.getMetaData().getSchemas();
 		if ( rs != null ) {
 			if( rs.next()) {
 				do {
 					Schema schema = new Schema(rs.getString(1),false, md);
-					dbs.add(new SchemaMutableTreeNode(this,schema));
+					found.add(new SchemaMutableTreeNode(this,schema));
 				} while(rs.next());
 			}else {
 				rs = md.getMetaData(). getCatalogs();
@@ -41,16 +47,17 @@ public class DatabaseMutableTreeNode  implements MutableTreeNode {
 					if( rs.next()) {
 						do {
 							Schema schema = new Schema(rs.getString(1),true, md);
-							dbs.add(new SchemaMutableTreeNode(this,schema));
+							found.add(new SchemaMutableTreeNode(this,schema));
 						} while(rs.next());
 					}
 				}	
 			}
 		} 
-		if( dbs.isEmpty()) {
+		if( found.isEmpty()) {
 			// SQLite has neither schemas nor catalogs: list its tables together
-			dbs.add(new SchemaMutableTreeNode(this, new Schema("", false, md)));
+			found.add(new SchemaMutableTreeNode(this, new Schema("", false, md)));
 		}
+		dbs = found;
 	}
 
 

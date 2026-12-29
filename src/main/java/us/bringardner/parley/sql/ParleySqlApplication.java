@@ -1341,6 +1341,7 @@ as line_chart by dt
 	private JLabel colHeader;
 	private AutoCompletion autoComplete;
 	private JTree databaseTree;
+	private TreeLoader treeLoader;
 	private JTextField pageSizeField;
 	private JLabel messageLabel;
 	private JButton btnPageUp;
@@ -2295,7 +2296,7 @@ as line_chart by dt
 
 
 		//tree.setModel(model);
-		DatabaseMutableTreeNode db = new DatabaseMutableTreeNode(c.getName(),getConnection());
+		DatabaseMutableTreeNode db = new DatabaseMutableTreeNode(c.getName());
 
 		databaseTree = new JTree(db);
 		// no icon in front of the names: the theme's looks like a second expand arrow
@@ -2307,9 +2308,16 @@ as line_chart by dt
 					boolean expanded, boolean leaf, int row, boolean hasFocus) {
 				super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus);
 				setIcon(null);
+				if( treeLoader != null && treeLoader.isLoading(value) ) {
+					setText(value + " (loading...)");
+				}
 				return this;
 			}
 		});
+		treeLoader = new TreeLoader(databaseTree, Background.metadata(),
+				ParleySqlApplication::isUnread, node -> () -> read(node));
+		databaseTree.addTreeWillExpandListener(treeLoader);
+		actionRefreshMetaData(new TreePath(db));
 		// the top line gets an expand arrow like the others
 		databaseTree.setShowsRootHandles(true);
 
@@ -3008,28 +3016,54 @@ as line_chart by dt
 		return ret;
 	}
 
+	/** Reads the node's part of the database again, away from the screen thread. */
 	protected void actionRefreshMetaData(TreePath path) {
 		Object last = path.getLastPathComponent();
-		if (last instanceof SchemaMutableTreeNode) {	
-			((SchemaMutableTreeNode)last).refresh();
-			((DefaultTreeModel)databaseTree.getModel()).reload((TreeNode) last);
-		} else if (last instanceof TableMutableTreeNode) {
-			try {
-				((TableMutableTreeNode)last).refresh();
-			} catch (SQLException e) {
-				// TODO Auto-generated catch block
-				LOG.log(System.Logger.Level.WARNING, e.toString(), e);
+		if( treeLoader.isLoading(last) ) {
+			return;
+		}
+		DefaultTreeModel model = (DefaultTreeModel)databaseTree.getModel();
+		boolean root = last instanceof DatabaseMutableTreeNode;
+		boolean wasOpen = root || databaseTree.isExpanded(path);
+		if( !root ) {
+			// closed, the tree doesn't ask for the children while they are replaced
+			databaseTree.collapsePath(path);
+			// forgets that it was open: a node that was is asked for its children when painted
+			model.reload((TreeNode) last);
+		}
+		treeLoader.load(path, () -> reread(last), () -> {
+			model.reload((TreeNode) last);
+			if( wasOpen && !isUnread(last) ) {
+				databaseTree.expandPath(path);
 			}
-			((DefaultTreeModel)databaseTree.getModel()).reload((TreeNode) last);
-		} else if (last instanceof DatabaseMutableTreeNode) {
-			try {
-				((DatabaseMutableTreeNode)last).refresh(getConnection());		
-				((DefaultTreeModel)databaseTree.getModel()).reload((TreeNode) last);
-			} catch (SQLException e) {
-				logError(e, "Refresh Database");
-			} 
-		} 
+		});
+	}
 
+	/** Whether what is under a node of the database tree is still to be read. */
+	private static boolean isUnread(Object node) {
+		if( node instanceof SchemaMutableTreeNode ) {
+			return ((SchemaMutableTreeNode)node).getTables() == null;
+		}
+		return node instanceof TableMutableTreeNode && ((TableMutableTreeNode)node).getCols() == null;
+	}
+
+	/** Reads what is under a node: counting its children does that. */
+	private void read(Object node) {
+		((TreeNode)node).getChildCount();
+	}
+
+	private void reread(Object node) throws SQLException {
+		if( node instanceof SchemaMutableTreeNode ) {
+			((SchemaMutableTreeNode)node).refresh();
+		} else if( node instanceof TableMutableTreeNode ) {
+			((TableMutableTreeNode)node).refresh();
+		} else if( node instanceof DatabaseMutableTreeNode ) {
+			try {
+				((DatabaseMutableTreeNode)node).refresh(getConnection());
+			} catch (SQLException e) {
+				SwingUtilities.invokeLater(() -> logError(e, "Reading the database"));
+			}
+		}
 	}
 
 	protected void actionRevert() {
