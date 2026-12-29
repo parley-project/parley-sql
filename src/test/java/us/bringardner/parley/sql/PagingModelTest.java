@@ -1,5 +1,6 @@
 package us.bringardner.parley.sql;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -55,6 +56,17 @@ public class PagingModelTest {
 		assertTrue(second.isOpen());
 		model.setUpdateCount(1);
 		assertTrue(second.closed && second.statementClosed);
+	}
+
+	@Test
+	public void aPageSizeBelowOneIsIgnored() throws SQLException {
+		PagingModel model = model();
+		int size = model.getPageSize();
+		model.setPageSize(0);
+		model.setPageSize(-5);
+		assertEquals(size, model.getPageSize());
+		model.setResultSet(new Result().rs, null);
+		model.close();
 	}
 
 	@Test

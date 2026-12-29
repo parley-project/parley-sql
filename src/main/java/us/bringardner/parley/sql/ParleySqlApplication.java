@@ -2959,7 +2959,21 @@ as line_chart by dt
 	protected void actionSetPageSize() {
 		try {
 			if (tmodel instanceof PagingModel) {
-				((PagingModel) tmodel).setPageSize(Integer.parseInt(pageSizeField.getText()));
+				PagingModel paging = (PagingModel)tmodel;
+				int size;
+				try {
+					size = Integer.parseInt(pageSizeField.getText().trim());
+				} catch (NumberFormatException e) {
+					size = 0;
+				}
+				if( size < 1 ) {
+					// put it back first: the message takes the focus, which sets the size again
+					pageSizeField.setText(""+paging.getPageSize());
+					JOptionPane.showMessageDialog(this, "The page size must be a whole number, 1 or more.",
+							"Page Size", JOptionPane.ERROR_MESSAGE);
+					return;
+				}
+				paging.setPageSize(size);
 				config.setPageSize(((PagingModel)tmodel).getPageSize());
 				savePref();
 				setPaging();

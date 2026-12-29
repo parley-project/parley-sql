@@ -260,7 +260,8 @@ public class PagingModel extends AbstractTableModel {
 	}
 
 	public void setPageSize(int s) throws SQLException {
-		if (s == pageSize) {
+		// a page holds at least one row; anything less would divide by zero
+		if (s < 1 || s == pageSize) {
 			return;
 		}
 		boolean loadPage = s > pageSize;
