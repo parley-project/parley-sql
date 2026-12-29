@@ -79,6 +79,9 @@ public class ColumnMutableTreeNode implements MutableTreeNode {
 	}
 	
 	public String toString() {
+		if( column.isExpression()) {
+			return column.getName();
+		}
 		String k=null;
 		try {
 			k = column.isPK() ? " PK" : "";

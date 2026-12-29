@@ -136,6 +136,7 @@ import us.bringardner.parley.sql.database.Column;
 import us.bringardner.parley.sql.database.ColumnMutableTreeNode;
 import us.bringardner.parley.sql.database.DatabaseMutableTreeNode;
 import us.bringardner.parley.sql.database.SchemaMutableTreeNode;
+import us.bringardner.parley.sql.database.SqlNames;
 import us.bringardner.parley.sql.database.Table;
 import us.bringardner.parley.sql.database.TableMutableTreeNode;
 import us.bringardner.parley.sql.library.LibraryPanel;
@@ -2364,12 +2365,13 @@ as line_chart by dt
 					TreePath[] sel = databaseTree.getSelectionPaths();
 					if( sel != null ) {
 						StringBuffer buff = new StringBuffer();
+						SqlNames names = new SqlNames(getConnection().getMetaData());
 
 						for (TreePath tp : sel) {
 							Object comp = tp.getLastPathComponent();
 							if (comp instanceof SchemaMutableTreeNode) {
 								SchemaMutableTreeNode tb = (SchemaMutableTreeNode) comp;
-								buff.append(tb.getSchema().getName());
+								buff.append(names.name(tb.getSchema().getName()));
 							} else if (comp instanceof TableMutableTreeNode) {
 
 								TableMutableTreeNode tb = (TableMutableTreeNode) comp;
@@ -2388,9 +2390,9 @@ as line_chart by dt
 										if( idx > 0 ) {
 											buff.append(", ");
 										}
-										buff.append(col.getFullName());
+										buff.append(names.column(col));
 									}
-									buff.append("\nFROM "+table.getFullName());
+									buff.append("\nFROM "+names.table(table));
 
 									StringBuilder where = new StringBuilder();
 									for (int idx=0,sz=cols.size(); idx < sz; idx++) {
@@ -2399,7 +2401,7 @@ as line_chart by dt
 											if( where.length() > 0 ) {
 												where.append("\n\tand ");
 											}
-											where.append(col.getFullName()+" = ? ");
+											where.append(names.column(col)+" = ? ");
 										}
 									}
 
@@ -2408,7 +2410,7 @@ as line_chart by dt
 									}
 
 								} else {
-									buff.append("CREATE TABLE  "+tb+" (");
+									buff.append("CREATE TABLE  "+names.name(table.getName())+" (");
 
 									for (int idx=0,sz=cols.size(); idx < sz; idx++) {
 										Column col = cols.get(idx);
@@ -2426,7 +2428,7 @@ as line_chart by dt
 											}
 											size +=")";
 										}
-										buff.append("\n\t"+col.getName()+" "+col.getTypeName()+""+size+" ");
+										buff.append("\n\t"+names.name(col.getName())+" "+col.getTypeName()+""+size+" ");
 										if(col.isPK() || !col.isNullable()) {
 											buff.append(" NOT NULL ");
 										}
@@ -2442,7 +2444,7 @@ as line_chart by dt
 							} else if (comp instanceof ColumnMutableTreeNode) {
 								ColumnMutableTreeNode tb = (ColumnMutableTreeNode) comp;
 								Column col = tb.getColumn();
-								buff.append(col.getFullName());
+								buff.append(names.column(col));
 							} else {
 								buff.append("Huh?");
 							}

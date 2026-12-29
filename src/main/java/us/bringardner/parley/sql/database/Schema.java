@@ -1,9 +1,11 @@
 package us.bringardner.parley.sql.database;
 
+import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import us.bringardner.parley.sql.config.JarFileProfile;
 
@@ -65,7 +67,8 @@ public class Schema {
 					try {
 					LOG.log(System.Logger.Level.DEBUG, "get table "+name+" is catalog="+isCatalog);
 					
-						rs = md.getMetaData().getTables(catalogFilter(), schemaFilter(), null, null);
+						DatabaseMetaData data = md.getMetaData();
+						rs = data.getTables(catalogFilter(), schemaFilter(), null, tableTypes(data));
 						if( rs.next() ) {
 							do {
 								String nm = rs.getString("TABLE_NAME");
@@ -89,6 +92,25 @@ public class Schema {
 		return tables;
 	}
 	
+	/**
+	 * The kinds of table the database has, without the other things some drivers list as
+	 * tables, such as indexes and sequences.  Null, for everything, if it names none.
+	 */
+	static String[] tableTypes(DatabaseMetaData data) throws SQLException {
+		List<String> ret = new ArrayList<>();
+		try (ResultSet rs = data.getTableTypes()) {
+			while (rs.next()) {
+				String type = rs.getString("TABLE_TYPE").trim();
+				String upper = type.toUpperCase(Locale.ROOT);
+				if( !upper.contains("INDEX") && !upper.contains("SEQUENCE")
+						&& !upper.contains("TYPE") && !upper.contains("TOAST")) {
+					ret.add(type);
+				}
+			}
+		}
+		return ret.isEmpty() ? null : ret.toArray(new String[0]);
+	}
+
 	JarFileProfile getProfile() {
 		return md;
 	}

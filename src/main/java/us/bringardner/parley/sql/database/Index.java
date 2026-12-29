@@ -1,6 +1,7 @@
 package us.bringardner.parley.sql.database;
 
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,9 +51,12 @@ public class Index {
 	
 	public void addColumn(int pos,String colName) throws SQLException {
 		Column c = table.getColumn(colName);
-		if( c != null ) {
-			columns.add(pos-1,c);
+		if( c == null ) {
+			// an expression, such as lower(name): no type name marks it as one
+			c = new Column(table, colName, Types.OTHER, null, pos, true, 0, 0);
 		}
+		// the driver gives the parts of an index in order
+		columns.add(c);
 	}
 	
 	

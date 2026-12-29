@@ -26,6 +26,11 @@ public class Column {
 	
 	
 	
+	/** Part of an index that is computed, not a column of the table. */
+	public boolean isExpression() {
+		return typeName == null;
+	}
+
 	public boolean isNullable() {
 		return isNullable;
 	}
@@ -45,6 +50,9 @@ public class Column {
 
 
 	public boolean isPK() throws SQLException {
+		if( isExpression()) {
+			return false;
+		}
 		if( isPK == null ) {
 			isPK = table.getPrimaryKey().contains(this);
 		}

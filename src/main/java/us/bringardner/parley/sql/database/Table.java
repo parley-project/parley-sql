@@ -89,7 +89,10 @@ public class Table {
 	}
 
 	public void refresh() {
+		// the key and the indexes hold the old columns, so they go too
 		columns = null;
+		primaryKey = null;
+		indexes = null;
 	}
 	
 	public List<Column> getColumns() throws SQLException {
