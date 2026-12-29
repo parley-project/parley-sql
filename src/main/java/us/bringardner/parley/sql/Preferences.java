@@ -20,6 +20,8 @@ public class Preferences {
 	}
 	
 	private List<UpdateListener> liseners = new ArrayList<>();
+	// starts a value saved with SavedText
+	private static final char ESCAPED = (char)2;
 	private static final char LINE_SEPERATOR = '`';
 	private static final char NEW_LINE = '\n';
 	private static Map<String,Preferences> instances = new HashMap<>();
@@ -106,8 +108,7 @@ public class Preferences {
 							String key = line.substring(0, idx);
 							String val = line.substring(idx+1);
 							if( !"null".equals(val) ) {
-								val = val.replace(LINE_SEPERATOR, NEW_LINE);
-								tmp.put(key, val);
+								tmp.put(key, decode(val));
 							}
 						}
 					}
@@ -123,6 +124,26 @@ public class Preferences {
 			}
 			preferences = tmp;			
 		}
+	}
+
+	/**
+	 * A value as it is written. Only one that needs it is escaped, so the others
+	 * read the same in an earlier version.
+	 */
+	static String encode(String value) {
+		value = value.replace('\r', ' ');
+		if( value.indexOf(NEW_LINE) < 0 && value.indexOf(LINE_SEPERATOR) < 0 ) {
+			return value;
+		}
+		return ESCAPED + SavedText.escape(value);
+	}
+
+	/** Earlier files used a ` for a line break. */
+	static String decode(String value) {
+		if( value.length() > 0 && value.charAt(0) == ESCAPED ) {
+			return SavedText.unescape(value.substring(1));
+		}
+		return value.replace(LINE_SEPERATOR, NEW_LINE);
 	}
 
 	/** The file name the same settings had when the app was JdbcTool. */
@@ -156,8 +177,7 @@ public class Preferences {
 			out = new PrintWriter(home.getChild(getFileName()).getOutputStream());
 			for(String ke : preferences.keySet()) {
 				String val = preferences.get(ke);
-				val = val.replace(NEW_LINE, LINE_SEPERATOR).replace('\r', ' ');
-				out.println(ke+"="+val);
+				out.println(ke+"="+encode(val));
 			}
 		} catch (IOException e) {
 			LOG.log(System.Logger.Level.WARNING, e.toString(), e);
