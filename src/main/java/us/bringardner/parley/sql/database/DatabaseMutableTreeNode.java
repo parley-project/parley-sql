@@ -47,6 +47,10 @@ public class DatabaseMutableTreeNode  implements MutableTreeNode {
 				}	
 			}
 		} 
+		if( dbs.isEmpty()) {
+			// SQLite has neither schemas nor catalogs: list its tables together
+			dbs.add(new SchemaMutableTreeNode(this, new Schema("", false, md)));
+		}
 	}
 
 

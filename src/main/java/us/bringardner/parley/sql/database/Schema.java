@@ -29,6 +29,19 @@ public class Schema {
 		return isCatalog;
 	}
 
+	/** What the metadata calls take as the catalog: null unless this is one. */
+	String catalogFilter() {
+		return isCatalog ? name : null;
+	}
+
+	/**
+	 * What the metadata calls take as the schema: null for a catalog, and for a
+	 * database that has neither, where the name is empty.
+	 */
+	String schemaFilter() {
+		return isCatalog || name.isEmpty() ? null : name;
+	}
+
 
 
 	public String getName() {
@@ -52,7 +65,7 @@ public class Schema {
 					try {
 					LOG.log(System.Logger.Level.DEBUG, "get table "+name+" is catalog="+isCatalog);
 					
-						rs = md.getMetaData().getTables(isCatalog?name:null,isCatalog?null:name,null, null);
+						rs = md.getMetaData().getTables(catalogFilter(), schemaFilter(), null, null);
 						if( rs.next() ) {
 							do {
 								String nm = rs.getString("TABLE_NAME");

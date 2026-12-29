@@ -34,7 +34,7 @@ public class Table {
 	}
 
 	public String getFullName() {
-		return schema.getName()+"."+name;
+		return schema.getName().isEmpty() ? name : schema.getName()+"."+name;
 	}
 
 
@@ -50,7 +50,7 @@ public class Table {
 					DatabaseMetaData md = schema.getProfile().getMetaData();
 					ResultSet rs=null;
 					try {
-						rs = md.getPrimaryKeys(null, schema.getName(), name);
+						rs = md.getPrimaryKeys(schema.catalogFilter(), schema.schemaFilter(), name);
 						if( rs.next() ) {
 							do {
 								/*
@@ -102,8 +102,7 @@ public class Table {
 					ResultSet rs;
 					try {
 						//System.out.println("schema="+schema.getName()+" table="+name);
-						//TODO:  if catname and shema name are diff on any fields flip them in the query
-						rs = md.getColumns(  schema.getName(),null,name,null);
+						rs = md.getColumns(schema.catalogFilter(), schema.schemaFilter(), name, null);
 						if( rs.next() ) {
 							do {
 								/*
@@ -152,6 +151,10 @@ IS_NULLABLE String => ISO rules are used to determine the nullability for a colu
 								 */
 								//String sh = rs.getString("TABLE_SCHEM");
 								//String cat = rs.getString("TABLE_CAT");
+								// _ in a name is a wildcard here, so other tables can match
+								if( !isThisTable(rs)) {
+									continue;
+								}
 								String name = rs.getString("COLUMN_NAME");
 								//System.out.println("sh="+sh+" table="+this.name+" table="+name+" cat="+cat);
 								
@@ -186,7 +189,7 @@ IS_NULLABLE String => ISO rules are used to determine the nullability for a colu
 					DatabaseMetaData md = schema.getProfile().getMetaData();
 					ResultSet rs;
 					try {
-						rs = md.getIndexInfo(null, schema.getName(), name, false, false);
+						rs = md.getIndexInfo(schema.catalogFilter(), schema.schemaFilter(), name, false, false);
 						Map<String,Index> tmp = new TreeMap<>();
 						if( rs.next() ) {
 							do {
@@ -252,6 +255,12 @@ IS_NULLABLE String => ISO rules are used to determine the nullability for a colu
 		}
 
 		return indexes;
+	}
+
+	private boolean isThisTable(ResultSet rs) throws SQLException {
+		String wanted = schema.schemaFilter();
+		return name.equals(rs.getString("TABLE_NAME"))
+				&& (wanted == null || wanted.equals(rs.getString("TABLE_SCHEM")));
 	}
 
 	public Column getColumn(String colName) throws SQLException {

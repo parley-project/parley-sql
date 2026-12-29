@@ -117,7 +117,7 @@ public class SchemaMutableTreeNode implements MutableTreeNode {
 	}
 
 	public String toString() {
-		return schema.getName();
+		return schema.getName().isEmpty() ? "Tables" : schema.getName();
 	}
 
 	@Override

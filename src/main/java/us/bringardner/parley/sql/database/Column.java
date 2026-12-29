@@ -71,7 +71,7 @@ public class Column {
 	
 	
 	public String getFullName() {
-		return table.getSchema().getName()+"."+table.getName()+"."+name;
+		return table.getFullName()+"."+name;
 	}
 
 	

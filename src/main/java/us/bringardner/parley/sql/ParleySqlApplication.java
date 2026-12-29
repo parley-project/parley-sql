@@ -134,7 +134,6 @@ import us.bringardner.parley.sql.config.PasswordStore;
 import us.bringardner.parley.sql.database.Column;
 import us.bringardner.parley.sql.database.ColumnMutableTreeNode;
 import us.bringardner.parley.sql.database.DatabaseMutableTreeNode;
-import us.bringardner.parley.sql.database.Schema;
 import us.bringardner.parley.sql.database.SchemaMutableTreeNode;
 import us.bringardner.parley.sql.database.Table;
 import us.bringardner.parley.sql.database.TableMutableTreeNode;
@@ -2325,7 +2324,7 @@ as line_chart by dt
 							Object comp = tp.getLastPathComponent();
 							if (comp instanceof SchemaMutableTreeNode) {
 								SchemaMutableTreeNode tb = (SchemaMutableTreeNode) comp;
-								buff.append(tb.toString());
+								buff.append(tb.getSchema().getName());
 							} else if (comp instanceof TableMutableTreeNode) {
 
 								TableMutableTreeNode tb = (TableMutableTreeNode) comp;
@@ -2398,9 +2397,7 @@ as line_chart by dt
 							} else if (comp instanceof ColumnMutableTreeNode) {
 								ColumnMutableTreeNode tb = (ColumnMutableTreeNode) comp;
 								Column col = tb.getColumn();
-								Table t = col.getTable();
-								Schema s = t.getSchema();
-								buff.append(s.getName()+"."+t.getName()+"."+col.getName());
+								buff.append(col.getFullName());
 							} else {
 								buff.append("Huh?");
 							}
@@ -3862,8 +3859,9 @@ as line_chart by dt
 					autoCompleteTables.add(str);
 					provider.addCompletion(new BasicCompletion(provider,str));
 					String nm []  = str.split("[.]");
-					if( nm.length == 2 ) {
-						if( !added.containsKey(nm[0])) {
+					if( nm.length == 1 || nm.length == 2 ) {
+						// one part: a table of a database without schemas
+						if( nm.length == 2 && !added.containsKey(nm[0])) {
 							added.put(nm[0],nm[0]);
 							provider.addCompletion(new BasicCompletion(provider,nm[0]));
 						}
@@ -3871,7 +3869,7 @@ as line_chart by dt
 
 						ResultSet rs = null;
 						try {
-							rs = md.getColumns(null, nm[0], nm[1], null);
+							rs = md.getColumns(null, nm.length == 2 ? nm[0] : null, nm[nm.length-1], null);
 							if( rs != null && rs.next()) {
 								do {
 									String name = str+"."+rs.getString("COLUMN_NAME");
