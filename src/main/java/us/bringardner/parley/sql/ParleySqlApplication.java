@@ -3428,6 +3428,11 @@ as line_chart by dt
 			boolean proc = false;
 			boolean mproc = false;
 			for (int idx = 0; idx < lines.length; idx++) {
+				// saving put a line break between the SQL and the first section: take it off again
+				if( !proc && !mproc && buf.length() > 0
+						&& (lines[idx].equals(PARAMETER_INDICATOR) || lines[idx].equals(MACRO_INDICATOR))) {
+					buf.setLength(buf.length()-1);
+				}
 				if( lines[idx].equals(PARAMETER_INDICATOR)) {
 					proc = true;
 				} else if( lines[idx].equals(MACRO_INDICATOR)) {
