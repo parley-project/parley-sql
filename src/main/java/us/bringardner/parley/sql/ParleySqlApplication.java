@@ -62,6 +62,7 @@ import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.swing.AbstractAction;
 import javax.swing.Action;
 import java.awt.image.BufferedImage;
 import javax.swing.ImageIcon;
@@ -1427,6 +1428,16 @@ as line_chart by dt
 
 		if (isMac ) {
 			addOSXKeyStrokes1(sqlEditorPane.getInputMap());
+		} else {
+			sqlEditorPane.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0), "run-sql");
+			sqlEditorPane.getActionMap().put("run-sql", new AbstractAction() {
+				private static final long serialVersionUID = 1L;
+
+				@Override
+				public void actionPerformed(ActionEvent e) {
+					actionExecute();
+				}
+			});
 		}
 
 
@@ -1514,7 +1525,7 @@ as line_chart by dt
 				boolean keep = true;
 				if( e.isControlDown()) {
 					// P = 16,  F = 6 ,   S = 19
-					if( c == 3) {  //=c
+					if( c == 3 && isMac ) {  //=c. Elsewhere Ctrl-C is copy, and F5 runs
 						actionExecute();
 					} else if( c == 6) {// 6 == F
 						actionFind();
