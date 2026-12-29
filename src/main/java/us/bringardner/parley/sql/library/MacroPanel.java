@@ -232,6 +232,11 @@ public class MacroPanel extends JPanel {
 		firePropertyChange(PROPERTY_DELETE, -1, index);
 	}
 
+	/** Puts what has been typed into the macro, without waiting for the focus to move. */
+	void commit() {
+		actionFocusLost(null);
+	}
+
 	private void actionFocusLost(AWTEvent e) {
 		if( macro != null ) {
 			if( e == null ) {

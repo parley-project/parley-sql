@@ -310,7 +310,7 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 			return false;
 		}
 		for(LibraryPanel l : libraries) {
-			if( l.hasChanged() && !askToSave(l.getLibrary().getName()+" has unsaved changes.", l::actionSave, l::hasChanged)) {
+			if( l.hasChanged() && !askToSave(l.unsavedMessage(), l::actionSave, l::hasChanged)) {
 				return false;
 			}
 		}
@@ -716,6 +716,11 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 						final JMenuItem close = new JMenuItem ( "Close" );
 						close.addActionListener ( new ActionListener () {
 							public void actionPerformed ( ActionEvent e ) {
+								LibraryPanel library = libraries.get(index-1);
+								if( library.hasChanged()
+										&& !askToSave(library.unsavedMessage(), library::actionSave, library::hasChanged)) {
+									return;
+								}
 								tabbedPane1.removeTabAt ( index );
 								//  [0] == SQL
 								libraries.remove(index-1);
@@ -2745,7 +2750,7 @@ as line_chart by dt
 				panel.addPropertyChangeListener(LibraryPanel.PROPERTY_NAME_CHANGED, new PropertyChangeListener() {
 					@Override
 					public void propertyChange(PropertyChangeEvent evt) {
-						tabbedPane.setTitleAt(index, evt.getNewValue().toString());
+						tabbedPane.setTitleAt(tabbedPane.indexOfComponent(panel), evt.getNewValue().toString());
 						saveLibraryPrefs();
 					}
 				});
@@ -2766,7 +2771,7 @@ as line_chart by dt
 		panel.addPropertyChangeListener(LibraryPanel.PROPERTY_NAME_CHANGED, new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent evt) {
-				tabbedPane.setTitleAt(index, evt.getNewValue().toString());
+				tabbedPane.setTitleAt(tabbedPane.indexOfComponent(panel), evt.getNewValue().toString());
 				saveLibraryPrefs();
 			}
 		});

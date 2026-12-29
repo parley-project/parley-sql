@@ -61,7 +61,37 @@ public class LibraryPanel extends JPanel {
 		return library;
 	}
 
+	/** Takes in what is still only in a text field. */
+	private void commitEdits() {
+		for (Component component : detailPanel.getComponents()) {
+			if( component instanceof MacroPanel ) {
+				((MacroPanel)component).commit();
+			}
+		}
+	}
+
+	/** True if a macro has SQL but no name, so saving would leave it out. */
+	private boolean hasUnnamed() {
+		for (Macro macro : library.getMacros()) {
+			String name = macro.getName();
+			String value = macro.getValue();
+			if( (name == null || name.isBlank()) && value != null && !value.isBlank()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** What to tell the user before unsaved changes are lost. */
+	public String unsavedMessage() {
+		if( hasUnnamed()) {
+			return "A macro has no name, so it can't be saved.";
+		}
+		return (file == null ? "The new library" : file.getName())+" has unsaved changes.";
+	}
+
 	public boolean hasChanged () {
+		commitEdits();
 		String s = library.toString();
 		/*
 		byte d1 [] = s.getBytes();
@@ -73,7 +103,7 @@ public class LibraryPanel extends JPanel {
 			}
 		}
 		*/
-		return !original.equals(s);
+		return !original.equals(s) || hasUnnamed();
 	}
 	
 	private void updateMacroUi() {
@@ -227,6 +257,7 @@ public class LibraryPanel extends JPanel {
 	}
 
 	public void actionSave() {
+		commitEdits();
 
 		if( file == null ) {
 			actionSaveAs();
