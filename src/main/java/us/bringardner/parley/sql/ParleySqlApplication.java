@@ -3148,7 +3148,7 @@ as line_chart by dt
 
 		if( jdbcParameterPanel.getJdbcMacroController().isEnabled() ) {
 			for(SerchAndReplaceMacro m : jdbcParameterPanel.getJdbcMacroController().getMacros() ) {
-				ret = macroPattern(m.target).matcher(ret).replaceAll(m.value);
+				ret = SqlExpander.replace(macroPattern(m.target), ret, m.value);
 			}
 		}
 

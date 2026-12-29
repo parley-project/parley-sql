@@ -3,6 +3,7 @@ package us.bringardner.parley.sql;
 import static org.junit.Assert.assertEquals;
 
 import java.io.IOException;
+import java.util.regex.Pattern;
 
 import org.junit.Test;
 
@@ -31,6 +32,19 @@ public class SqlExpanderTest {
 	@Test
 	public void apostropheDoesNotHideALaterInclude() throws IOException {
 		assertEquals("## don't\nx\n", expand("## don't\n--Include(x)"));
+	}
+
+	@Test
+	public void replacementIsTakenAsTyped() {
+		for(String value : new String[] {"c:\\temp\\new", "$abc", "cost $", "$1", "${x}", "a\\$b"}) {
+			assertEquals("["+value+"]", SqlExpander.replace(Pattern.compile("x"), "[x]", value));
+		}
+	}
+
+	@Test
+	public void replacementMayUseAGroup() {
+		assertEquals("b.a $3", SqlExpander.replace(Pattern.compile("(a)\\.(b)"), "a.b", "$2.$1 $3"));
+		assertEquals("[x1]", SqlExpander.replace(Pattern.compile("(?<n>\\d)"), "[1]", "x${n}"));
 	}
 
 	@Test

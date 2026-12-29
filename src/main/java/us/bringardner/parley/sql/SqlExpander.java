@@ -17,6 +17,38 @@ class SqlExpander {
 	private SqlExpander() {
 	}
 
+	/**
+	 * Replaces what the pattern finds with the value as it was typed. Only $1
+	 * and ${name}, where the pattern has that group, stand for what was found.
+	 */
+	static String replace(Pattern pattern, String sql, String value) {
+		Matcher matcher = pattern.matcher(sql);
+		return matcher.replaceAll(replacement(pattern, matcher.groupCount(), value));
+	}
+
+	private static String replacement(Pattern pattern, int groups, String value) {
+		StringBuilder ret = new StringBuilder(value.length());
+		for (int idx = 0; idx < value.length(); idx++) {
+			char ch = value.charAt(idx);
+			if( ch == '\\' || (ch == '$' && !isGroup(pattern, groups, value.substring(idx+1)))) {
+				ret.append('\\');
+			}
+			ret.append(ch);
+		}
+		return ret.toString();
+	}
+
+	private static boolean isGroup(Pattern pattern, int groups, String after) {
+		if( after.isEmpty()) {
+			return false;
+		}
+		if( after.charAt(0) >= '0' && after.charAt(0) <= '9' ) {
+			return after.charAt(0)-'0' <= groups;
+		}
+		int close = after.indexOf('}');
+		return after.charAt(0) == '{' && close > 1 && pattern.pattern().contains("(?<"+after.substring(1, close)+">");
+	}
+
 	static String include(String sql, Source source) throws IOException {
 		int start;
 		while( (start = nextInclude(sql)) >= 0 ) {
