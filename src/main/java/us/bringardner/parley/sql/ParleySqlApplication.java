@@ -3057,10 +3057,15 @@ as line_chart by dt
 	}
 
 	protected void actionNew() {
+		if( hasUnsavedEdits() && JOptionPane.showConfirmDialog(this," There are unsaved changes.\nDo you want to discard them?") != JOptionPane.OK_OPTION) {
+			return;
+		}
 		file = null;
 		mntmRevertFile.setEnabled(false);
 		sqlEditorPane.setText("");
 		originalText = "";
+		// the parameters and Replace entries stay, as the starting point for the new SQL
+		originalSettings = settingsText();
 		setTitle("New Sql");		
 	}
 
