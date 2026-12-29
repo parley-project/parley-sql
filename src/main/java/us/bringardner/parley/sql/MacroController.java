@@ -31,6 +31,15 @@ public class MacroController extends JPanel {
 		long id = System.nanoTime();
 		public String target = "";
 		public String value = "";
+
+		/** target~value. A line starting \~ has both escaped. */
+		@Override
+		public String toString() {
+			if( target.indexOf('~') >= 0 || SavedText.hasLineBreak(target) || SavedText.hasLineBreak(value)) {
+				return "\\~"+SavedText.escape(target)+"~"+SavedText.escape(value);
+			}
+			return target+"~"+value;
+		}
 	}
 
 	List<SerchAndReplaceMacro> list  = new ArrayList<>();
@@ -239,7 +248,7 @@ public class MacroController extends JPanel {
 	String asText() {
 		StringBuilder ret = new StringBuilder();
 		for (SerchAndReplaceMacro m : list) {
-			ret.append(m.target).append('~').append(m.value).append('\n');
+			ret.append(m).append('\n');
 		}
 		return ret.toString();
 	}
@@ -286,9 +295,19 @@ public class MacroController extends JPanel {
 			line = line.substring(2);
 		}
 
-		String[] parts = line.split("[~]");
+		boolean escaped = line.startsWith("\\~");
+		if( escaped ) {
+			line = line.substring(2);
+		}
+
+		// the value may be empty or hold a ~
+		String[] parts = line.split("~", 2);
 		if( parts.length == 2 ) {
-			addMacro(parts[0], parts[1]);
+			if( escaped ) {
+				addMacro(SavedText.unescape(parts[0]), SavedText.unescape(parts[1]));
+			} else {
+				addMacro(parts[0], parts[1]);
+			}
 		}
 	}
 

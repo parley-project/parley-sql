@@ -3385,7 +3385,7 @@ as line_chart by dt
 			if( macros.length > 0 ) {
 				out.println("\n"+MACRO_INDICATOR);
 				for (SerchAndReplaceMacro ma : macros) {
-					out.println("--"+ma.target+"~"+ma.value);
+					out.println("--"+ma);
 				}
 			}
 			// a PrintStream keeps its errors to itself: only what was written is saved

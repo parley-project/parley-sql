@@ -55,7 +55,13 @@ public class JdbcParameterController extends JPanel {
 		}
 		
 		public String toString() {
-			return type.toString()+"~"+objectToString(type, value);
+			// Type~value as it has always been. Type\~value marks an escaped value,
+			// for NULL and for text with line breaks.
+			if( value == null ) {
+				return type+"\\~\\0";
+			}
+			String text = objectToString(type, value);
+			return SavedText.hasLineBreak(text) ? type+"\\~"+SavedText.escape(text) : type+"~"+text;
 		}
 	}
 
@@ -625,9 +631,20 @@ public class JdbcParameterController extends JPanel {
 				line = line.substring(2);
 			}
 
-			String[] parts = line.split("[~]");
+			// the value may be empty or hold a ~
+			String[] parts = line.split("~", 2);
 			if( parts.length == 2) {
-				addParameter(parts[0], parts[1]);
+				String type = parts[0];
+				String value = parts[1];
+				if( type.endsWith("\\")) {
+					type = type.substring(0, type.length()-1);
+					value = value.equals("\\0") ? null : SavedText.unescape(value);
+				}
+				for (DATA_TYPE known : DATA_TYPE.values()) {
+					if( known.name().equals(type)) {
+						addParameter(type, value);
+					}
+				}
 			}
 
 		}
