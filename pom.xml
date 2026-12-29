@@ -94,6 +94,17 @@
 		</dependency>
 		<dependency>
 			<groupId>us.bringardner.parley</groupId>
+			<artifactId>parley-json-api</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>us.bringardner.parley</groupId>
+			<artifactId>parley-json</artifactId>
+			<version>${project.version}</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>us.bringardner.parley</groupId>
 			<artifactId>parley-files</artifactId>
 			<version>${project.version}</version>
 		</dependency>

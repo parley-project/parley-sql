@@ -3357,18 +3357,9 @@ as line_chart by dt
 			String text = sqlEditorPane.getText();
 			out.write(text.getBytes());
 			Parameter[] par = jdbcParameterPanel.getJdbcParameterController().getParameters();
-			if( par.length > 0 ) {
-				out.println("\n"+PARAMETER_INDICATOR);
-				for (Parameter p : par) {
-					out.println("--"+p.toString());
-				}
-			}
 			SerchAndReplaceMacro[] macros = jdbcParameterPanel.getJdbcMacroController().getMacros();
-			if( macros.length > 0 ) {
-				out.println("\n"+MACRO_INDICATOR);
-				for (SerchAndReplaceMacro ma : macros) {
-					out.println("--"+ma);
-				}
+			if( par.length > 0 || macros.length > 0 ) {
+				out.print("\n"+SettingsBlock.write(par, macros));
 			}
 			// a PrintStream keeps its errors to itself: only what was written is saved
 			out.close();
@@ -3417,7 +3408,16 @@ as line_chart by dt
 
 	private void load(FileSource tmp) {
 		try {
-			String [] lines = readFile(tmp).split("[\n]");
+			String text = readFile(tmp);
+			SettingsBlock.Saved saved = null;
+			try {
+				saved = SettingsBlock.read(text);
+			} catch (RuntimeException e) {
+				// leave all of it in the editor, where it can be put right
+				logError(e, "Can't read the parameters saved in "+tmp.getName());
+			}
+			// files saved earlier have their settings in -- lines
+			String [] lines = saved == null ? text.split("[\n]") : new String[0];
 			JdbcParameterController parameters = jdbcParameterPanel.getJdbcParameterController();
 			parameters.clear();
 			MacroController macros = jdbcParameterPanel.getJdbcMacroController();
@@ -3450,6 +3450,17 @@ as line_chart by dt
 					buf.append(lines[idx]);
 					buf.append('\n');
 				}
+			}
+			if( saved != null ) {
+				for (String[] parameter : saved.parameters) {
+					parameters.addParameter(parameter[0], parameter[1]);
+				}
+				if( !macros.freeze()) {
+					for (String[] entry : saved.replace) {
+						macros.addMacro(entry[0], entry[1]);
+					}
+				}
+				buf.append(saved.sql);
 			}
 			originalText = buf.toString(); 
 			sqlEditorPane.setText(originalText);
