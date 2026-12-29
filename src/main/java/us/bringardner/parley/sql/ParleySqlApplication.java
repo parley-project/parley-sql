@@ -99,6 +99,7 @@ import javax.swing.table.TableColumnModel;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultEditorKit;
 import javax.swing.text.Document;
+import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreeNode;
 import javax.swing.tree.TreePath;
@@ -2305,6 +2306,20 @@ as line_chart by dt
 		DatabaseMutableTreeNode db = new DatabaseMutableTreeNode(c.getName(),getConnection());
 
 		databaseTree = new JTree(db);
+		// no icon in front of the names: the theme's looks like a second expand arrow
+		databaseTree.setCellRenderer(new DefaultTreeCellRenderer() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected,
+					boolean expanded, boolean leaf, int row, boolean hasFocus) {
+				super.getTreeCellRendererComponent(tree, value, selected, expanded, leaf, row, hasFocus);
+				setIcon(null);
+				return this;
+			}
+		});
+		// the top line gets an expand arrow like the others
+		databaseTree.setShowsRootHandles(true);
 
 
 		databaseTree.setTransferHandler(new TransferHandler() {
