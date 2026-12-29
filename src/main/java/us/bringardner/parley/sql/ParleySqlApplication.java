@@ -1529,29 +1529,13 @@ as line_chart by dt
 		sqlEditorPane.addKeyListener(new KeyAdapter() {
 
 			@Override
-			public void keyReleased(KeyEvent e) {
-				char c = e.getKeyChar();
-			//	System.out.println("releades c="+((int)c)+" '"+c+"' e.isMetaDown()="+e.isMetaDown());
-				if(isMac && e.isMetaDown() ) {
-					if( c=='s') {
-					e.consume();
-					actionSave();
-					}
-					
-				} else {
-					super.keyReleased(e);
-				}
-			}
-			
-
-			@Override
 			public void keyTyped(KeyEvent e) {
 				char c = e.getKeyChar();
 				//System.out.println("typed c="+((int)c)+" '"+c+"' e.isControlDown()="+e.isControlDown());
 
 				boolean keep = true;
 				if( e.isControlDown()) {
-					// P = 16,  F = 6 ,   S = 19
+					// P = 16,  F = 6
 					if( c == 6) {// 6 == F
 						actionFind();
 						keep = false;
@@ -1577,9 +1561,6 @@ as line_chart by dt
 						}
 					} else if( c == 15 ) { // O
 						actionOpen();
-						keep = false;
-					} else if( c == 19 ) { // S
-						actionSave();
 						keep = false;
 					}
 				} else if(e.isAltDown()) {
@@ -2534,6 +2515,9 @@ as line_chart by dt
 				actionSave();
 			}
 		});
+		// Command on the Mac, Control elsewhere
+		mntmSave.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S,
+				Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
 		mnFile.add(mntmSave);
 
 		JMenuItem mntmSaveAs = new JMenuItem("Save As");
