@@ -473,17 +473,6 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 					}
 					PlotContext plot = new PlotContext();
 					sql = lookForPlot(sql,plot);
-					// only a chart comment: draw it from the result already there
-					if( plot.data != null && sql.isBlank()) {
-						if (tmodel instanceof PagingModel) {
-							ChartData data = currentChartData();
-							if( data != null ) {
-								done = true;
-								showPlot(data,plot);
-								return;
-							}
-						}
-					}
 					stmt = createStatement(sql);
 					if( cancelled ) {
 						closeQuietly(stmt);
@@ -895,6 +884,11 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 			pd.setLocationRelativeTo(ParleySqlApplication.this);
 			pd.showDialog(data, ctx);
 		}
+	}
+
+	/** True if there is nothing here but comments and blank space. */
+	static boolean hasNoSql(String sql) {
+		return sql.replaceAll("(?s)/\\*.*?\\*/|--[^\n]*", "").isBlank();
 	}
 
 	public String lookForPlot(String sql,PlotContext ctx) throws SQLException {
@@ -3543,6 +3537,17 @@ as line_chart by dt
 				return;
 			}
 
+			// Only a chart comment: draw the result that is there, and run nothing.
+			PlotContext chart = new PlotContext();
+			if( hasNoSql(lookForPlot(sql, chart)) && chart.data != null ) {
+				ChartData data = currentChartData();
+				if( data == null ) {
+					chartMessage("There is no result to chart yet. Run the query first.");
+				} else {
+					showPlot(data, chart);
+				}
+				return;
+			}
 
 			// this will strip out any comments so I can look for plot without worrying about comments.
 			final String mySql = sql;//JdbcToolVisitor.extractSql(sql);

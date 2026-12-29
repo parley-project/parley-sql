@@ -1,6 +1,8 @@
 package us.bringardner.parley.sql;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.sql.SQLException;
 import java.sql.Types;
@@ -34,5 +36,14 @@ public class ChartDataTest {
 	@Test(expected = SQLException.class)
 	public void textIsNotANumber() throws SQLException {
 		data().getNumber(new Object[] {null, "March", null, null}, 1);
+	}
+
+	@Test
+	public void knowsWhenThereIsOnlyAComment() {
+		// what is left of a chart comment once its plot lines are taken out
+		assertTrue(ParleySqlApplication.hasNoSql("/*\n\n*/"));
+		assertTrue(ParleySqlApplication.hasNoSql("-- a chart\n  \n/* and\nanother */"));
+		assertFalse(ParleySqlApplication.hasNoSql("/*\n*/\nselect 1"));
+		assertFalse(ParleySqlApplication.hasNoSql("select '/*' from t"));
 	}
 }
