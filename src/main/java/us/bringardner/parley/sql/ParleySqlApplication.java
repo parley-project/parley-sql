@@ -805,6 +805,39 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 
 
 
+	/** Asks which columns to draw, and draws a chart of the current query result. */
+	protected void actionChart() {
+		if( execButton.getText().equals("Cancel")) {
+			chartMessage("Wait for the query to finish.");
+			return;
+		}
+		if( !(tmodel instanceof PagingModel)) {
+			// the rows can only be read once, and the table has read them
+			chartMessage(table.getRowCount() == 0 ? "Run a query first."
+					: "This database's driver can't read a result a second time, so it can't be charted.");
+			return;
+		}
+		ResultSet rs = ((PagingModel)tmodel).getResultSet();
+		try {
+			if( rs == null || rs.isClosed() || tmodel.getRowCount() == 0 ) {
+				chartMessage("Run a query first.");
+				return;
+			}
+			SelectPlotFromRsDialog d = new SelectPlotFromRsDialog();
+			d.setLocationRelativeTo(this);
+			PlotContext ctx = d.showDialog(rs);
+			if( ctx != null ) {
+				showPlot(rs, ctx);
+			}
+		} catch (SQLException e) {
+			logError(e, "Can't draw the chart");
+		}
+	}
+
+	private void chartMessage(String message) {
+		JOptionPane.showMessageDialog(this, message, "Chart", JOptionPane.INFORMATION_MESSAGE);
+	}
+
 	public void showPlot(ResultSet rs, PlotContext ctx) throws SQLException {
 		if( ctx != null && ctx.data!=null&&ctx.yaxis!=null && ctx.type!=null) {
 			Integer s1=null;
@@ -1733,26 +1766,7 @@ as line_chart by dt
 
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				if (tmodel instanceof PagingModel) {
-					PagingModel pm = (PagingModel) tmodel;
-					ResultSet rs = pm.getResultSet();
-					if( rs != null ) {
-						SelectPlotFromRsDialog d = new SelectPlotFromRsDialog();
-						d.setLocationRelativeTo(ParleySqlApplication.this);
-						try {
-
-							PlotContext pd = d.showDialog(rs);
-							if( pd != null ) {
-								showPlot(rs, pd);
-							}
-						} catch (SQLException e1) {
-							logError(e1, "");
-						}
-					}
-				}
-
-
-
+				actionChart();
 			}
 		});
 
@@ -2662,6 +2676,10 @@ as line_chart by dt
 
 		execButton = new JButton("Execute");
 		northPanel.add(execButton);
+		JButton chartButton = new JButton("Chart...");
+		chartButton.setToolTipText("Draw a chart of the query result");
+		chartButton.addActionListener(e -> actionChart());
+		northPanel.add(chartButton);
 		execButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {

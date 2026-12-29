@@ -320,7 +320,8 @@ public class SelectPlotFromRsDialog extends JDialog {
 		fields = new FieldElement[size];
 		
 		for(int idx=0; idx < size; idx++ ) {
-			String name = md.getColumnName(idx+1);
+			// the label is the name given with "as"; the chart looks the column up by it
+			String name = md.getColumnLabel(idx+1);
 			if( name == null || name.isBlank()) {
 				name = md.getColumnName(idx+1);
 				if( name == null || name.isBlank()) {
