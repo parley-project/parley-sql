@@ -5,9 +5,6 @@ import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -313,26 +310,19 @@ public class SelectPlotFromRsDialog extends JDialog {
 	}
 
 	@SuppressWarnings("incomplete-switch")
-	public PlotContext showDialog(ResultSet rs) throws SQLException {
+	PlotContext showDialog(ChartData data) {
 		PlotContext ret = null;
-		ResultSetMetaData md = rs.getMetaData();
-		int size = md.getColumnCount();
+		int size = data.getColumnCount();
 		fields = new FieldElement[size];
 		
-		for(int idx=0; idx < size; idx++ ) {
-			// the label is the name given with "as"; the chart looks the column up by it
-			String name = md.getColumnLabel(idx+1);
-			if( name == null || name.isBlank()) {
-				name = md.getColumnName(idx+1);
-				if( name == null || name.isBlank()) {
-					name = "Column "+idx;
-				}				
-			}
-			fields[idx] = new FieldElement(name,md.getColumnTypeName(idx+1));			
-		}
 		int[] sqlTypes = new int[size];
 		for(int idx=0; idx < size; idx++ ) {
-			sqlTypes[idx] = md.getColumnType(idx+1);
+			String name = data.getLabel(idx+1);
+			if( name == null || name.isBlank()) {
+				name = "Column "+idx;
+			}
+			fields[idx] = new FieldElement(name,data.getTypeName(idx+1));
+			sqlTypes[idx] = data.getType(idx+1);
 		}
 		FieldType[] guess = guessRoles(sqlTypes);
 		for(int idx=0; idx < size; idx++ ) {

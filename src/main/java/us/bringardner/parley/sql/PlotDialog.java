@@ -11,10 +11,7 @@ import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
@@ -883,32 +880,7 @@ public class PlotDialog extends JDialog {
 
 	
 
-	private double getValueAsDecimal(ResultSetMetaData md,ResultSet rs, int idx) throws SQLException {
-		Number ret = null;
-		int type = md.getColumnType(idx);
-		
-		switch (type) {
-		case Types.DOUBLE:ret = rs.getDouble(idx);break; 
-		case Types.BIGINT:ret = rs.getInt(idx);break;
-		case Types.BIT:ret = rs.getInt(idx);break;
-		case Types.INTEGER:ret = rs.getInt(idx);break;
-		case Types.DECIMAL:ret = rs.getDouble(idx);break;
-		case Types.FLOAT:ret = rs.getDouble(idx);break;
-		case Types.SMALLINT:ret = rs.getInt(idx);break;
-		case Types.TINYINT:ret = rs.getInt(idx);break;
-		case Types.DATE: ret = rs.getDate(idx).getTime();break;
-		case Types.TIME: 		
-		case Types.TIME_WITH_TIMEZONE:ret = rs.getTime(idx).getTime();break; 	
-		case Types.TIMESTAMP:
-		case Types.TIMESTAMP_WITH_TIMEZONE:ret = rs.getTimestamp(idx).getTime();break;
-		default:
-			throw new SQLException("Column "+idx+"("+type+") is NOT a number.");
-		}
-		return ret.doubleValue();
-	}
-
-
-	public void showDialog(ResultSet rs,PlotContext ctx) throws SQLException {
+	void showDialog(ChartData data,PlotContext ctx) throws SQLException {
 		this.plotContext = ctx;
 
 		if( ctx.xformat == null ) {
@@ -922,10 +894,8 @@ public class PlotDialog extends JDialog {
 		ChartType type = ctx.type;
 		chartTypeComboBox.setSelectedItem(ctx.type);
 
-		rs.beforeFirst();
-		if( rs.next()) {
+		if( !data.getRows().isEmpty()) {
 			scrollPane.remove(chart);
-			ResultSetMetaData md = rs.getMetaData();
 			IDataset dataset = new Dataset();
 			if(ctx.type == ChartType.Pie) {
 				chart = new PieChartPanel();
@@ -936,28 +906,28 @@ public class PlotDialog extends JDialog {
 			}
 			chart.setDataset(dataset);
 			// -1 when the plot has no series column
-			int seriesField = ctx.name == null ? -1 : findColIndex(ctx.name, md);
-			int dataField = findColIndex(ctx.data, md);
-			int yAxisField = findColIndex(ctx.yaxis,md);
+			int seriesField = ctx.name == null ? -1 : data.find(ctx.name);
+			int dataField = data.find(ctx.data);
+			int yAxisField = data.find(ctx.yaxis);
 			// without a series column a pie has a slice for each "by" value,
 			// and other charts have one series named after the values
 			boolean sliceByAxis = seriesField < 0 && type == ChartType.Pie;
 			int row = 0;
 
-			do {
+			for (Object[] values : data.getRows()) {
 
 				row++;
 				// a pie slice label may be text
-				double yValue = sliceByAxis ? row : getValueAsDecimal(md, rs, yAxisField);
+				double yValue = sliceByAxis ? row : data.getNumber(values, yAxisField);
 				String name;
 				if( seriesField >= 0 ) {
-					name = ""+rs.getObject(seriesField);
+					name = ""+values[seriesField];
 				} else if( sliceByAxis ) {
-					name = ""+rs.getObject(yAxisField);
+					name = ""+values[yAxisField];
 				} else {
 					name = ctx.data;
 				}
-				double xValue = getValueAsDecimal(md, rs, dataField);
+				double xValue = data.getNumber(values, dataField);
 				ISeries s = dataset.getSeiresByName(name);
 				if( s == null ) {
 					if(type == ChartType.Line || type == ChartType.Pie) {
@@ -978,7 +948,7 @@ public class PlotDialog extends JDialog {
 					
 				}
 				s.addSample(yValue, xValue);
-			} while(rs.next());
+			}
 
 			chartType = null;
 			actionChartTypChanged();
@@ -988,19 +958,6 @@ public class PlotDialog extends JDialog {
 		}
 	}
 
-	private int findColIndex(String name, ResultSetMetaData md) throws SQLException {
-		int ret = -1;
-		for(int idx=1,sz=md.getColumnCount(); idx <= sz; idx++) {
-			if( name.equals(md.getColumnLabel(idx))) {
-				return idx;
-			}			
-			if( name.equals(md.getColumnName(idx))) {
-				return idx;
-			}
-
-		}
-		return ret;
-	}
 
 	protected void updateUI() {
 		if( SwingUtilities.isEventDispatchThread()) {

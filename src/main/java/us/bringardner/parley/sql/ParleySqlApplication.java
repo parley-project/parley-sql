@@ -442,6 +442,8 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 		// written last by the worker: readers that see done==true also see myrows/myheaders/mytypes/error
 		volatile boolean done=false;
 		ArrayList<Object[]> myrows;
+		// for a chart, when the result can't be read a second time
+		ChartData chartData;
 		// read by shouldExecute() on the event thread while the query is still running
 		volatile Statement stmt;
 		// set by the event thread when the user cancels this execution
@@ -471,17 +473,16 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 					}
 					PlotContext plot = new PlotContext();
 					sql = lookForPlot(sql,plot);
+					// only a chart comment: draw it from the result already there
 					if( plot.data != null && sql.isBlank()) {
 						if (tmodel instanceof PagingModel) {
-							rs = ((PagingModel)tmodel).getResultSet();
-							if( rs != null ) {
+							ChartData data = currentChartData();
+							if( data != null ) {
 								done = true;
-								showPlot(rs,plot);
+								showPlot(data,plot);
 								return;
 							}
-						} 
-							
-						
+						}
 					}
 					stmt = createStatement(sql);
 					if( cancelled ) {
@@ -543,6 +544,7 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 								}
 							}
 
+							chartData = ChartData.columnsOf(rmd);
 							do {
 								Object [] cols = new Object[myheaders.length];
 
@@ -562,6 +564,7 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 									}
 								}
 								myrows.add(cols);
+								chartData.add(cols);
 								cols[0]= (myrows.size());
 							} while(rs.next());
 
@@ -570,7 +573,7 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 							myheaders = new String[] {"No data returned"};
 						} 
 						if( plot.data != null) {
-							showPlot(rs,plot);
+							showPlot(tmodel instanceof PagingModel ? currentChartData() : chartData, plot);
 						}
 
 					} else {
@@ -811,26 +814,34 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 			chartMessage("Wait for the query to finish.");
 			return;
 		}
-		if( !(tmodel instanceof PagingModel)) {
-			// the rows can only be read once, and the table has read them
-			chartMessage(table.getRowCount() == 0 ? "Run a query first."
-					: "This database's driver can't read a result a second time, so it can't be charted.");
-			return;
-		}
-		ResultSet rs = ((PagingModel)tmodel).getResultSet();
 		try {
-			if( rs == null || rs.isClosed() || tmodel.getRowCount() == 0 ) {
+			ChartData data = currentChartData();
+			if( data == null || data.getRows().isEmpty()) {
 				chartMessage("Run a query first.");
 				return;
 			}
 			SelectPlotFromRsDialog d = new SelectPlotFromRsDialog();
 			d.setLocationRelativeTo(this);
-			PlotContext ctx = d.showDialog(rs);
+			PlotContext ctx = d.showDialog(data);
 			if( ctx != null ) {
-				showPlot(rs, ctx);
+				showPlot(data, ctx);
 			}
 		} catch (SQLException e) {
 			logError(e, "Can't draw the chart");
+		}
+	}
+
+	/** The result on screen, or null if there is none. */
+	private ChartData currentChartData() throws SQLException {
+		if( !(tmodel instanceof PagingModel)) {
+			// collected as the rows were read, which some drivers allow only once
+			return shownData;
+		}
+		PagingModel paging = (PagingModel)tmodel;
+		synchronized (paging.getCursorLock()) {
+			ResultSet rs = paging.getResultSet();
+			// the whole result, not only the page on screen
+			return rs == null || rs.isClosed() || paging.getRowCount() == 0 ? null : ChartData.read(rs);
 		}
 	}
 
@@ -838,18 +849,14 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 		JOptionPane.showMessageDialog(this, message, "Chart", JOptionPane.INFORMATION_MESSAGE);
 	}
 
-	public void showPlot(ResultSet rs, PlotContext ctx) throws SQLException {
-		if( ctx != null && ctx.data!=null&&ctx.yaxis!=null && ctx.type!=null) {
+	void showPlot(ChartData data, PlotContext ctx) throws SQLException {
+		if( data != null && ctx != null && ctx.data!=null&&ctx.yaxis!=null && ctx.type!=null) {
 			Integer s1=null;
 			Integer s2=null;
 			Integer s3=null;
-			ResultSetMetaData md = rs.getMetaData();
 			List<String> columns = new ArrayList<>();
-			for(int idx=1,sz=md.getColumnCount(); idx <= sz; idx++ ) {
-				String name = md.getColumnLabel(idx);
-				if( name == null || name.isBlank()) {
-					name = md.getColumnName(idx);
-				}
+			for(int idx=1,sz=data.getColumnCount(); idx <= sz; idx++ ) {
+				String name = data.getLabel(idx);
 				columns.add(name);
 				if( name.equals(ctx.name)) {
 					s1 = idx;
@@ -886,7 +893,7 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 			}
 			PlotDialog pd = new PlotDialog();
 			pd.setLocationRelativeTo(ParleySqlApplication.this);
-			pd.showDialog(rs, ctx);
+			pd.showDialog(data, ctx);
 		}
 	}
 
@@ -1306,6 +1313,8 @@ as line_chart by dt
 	private String originalSettings = "";
 	private JdbcParameterPanel jdbcParameterPanel;
 	private JButton execButton;
+	/** The rows on screen for a chart, when the result can't be read a second time. */
+	private ChartData shownData;
 	private JLabel colHeader;
 	private AutoCompletion autoComplete;
 	private JTree databaseTree;
@@ -3471,6 +3480,7 @@ as line_chart by dt
 			addRecent(tmp);
 			setDir(tmp.getParentFile());
 			rows = new ArrayList<>();
+			shownData = null;
 			table.updateUI();
 			setTitle(file.getName());
 		} catch (IOException e) {
@@ -3600,6 +3610,7 @@ as line_chart by dt
 	private void finishExecute(Executor result, String mySql, long start, SimpleDateFormat fmt) {
 		execButton.setText("Execute");
 
+		shownData = result == null ? null : result.chartData;
 		if( result != null && result.myrows != null) {
 			rows = result.myrows;
 		} else {

@@ -1,0 +1,38 @@
+package us.bringardner.parley.sql;
+
+import static org.junit.Assert.assertEquals;
+
+import java.sql.SQLException;
+import java.sql.Types;
+
+import org.junit.Test;
+
+public class ChartDataTest {
+
+	private static ChartData data() {
+		return new ChartData(new String[] {"month", "total", "day"}, new String[] {"month", "amount", "day"},
+				new int[] {Types.INTEGER, Types.NUMERIC, Types.DATE}, new String[] {"INTEGER", "NUMERIC", "DATE"});
+	}
+
+	@Test
+	public void findsAColumnByItsNewName() {
+		ChartData data = data();
+		assertEquals(2, data.find("total"));
+		assertEquals(2, data.find("amount"));
+		assertEquals(-1, data.find("nothing"));
+	}
+
+	@Test
+	public void givesNumbers() throws SQLException {
+		ChartData data = data();
+		Object[] row = {null, 3, new java.math.BigDecimal("12.50"), "2026-12-29"};
+		assertEquals(3, data.getNumber(row, 1), 0);
+		assertEquals(12.5, data.getNumber(row, 2), 0);
+		assertEquals(java.sql.Date.valueOf("2026-12-29").getTime(), data.getNumber(row, 3), 0);
+	}
+
+	@Test(expected = SQLException.class)
+	public void textIsNotANumber() throws SQLException {
+		data().getNumber(new Object[] {null, "March", null, null}, 1);
+	}
+}
