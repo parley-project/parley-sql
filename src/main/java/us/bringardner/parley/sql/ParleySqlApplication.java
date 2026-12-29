@@ -301,7 +301,8 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 
 	/** Offers to save what isn't saved in this window.  False to leave things as they are. */
 	private boolean saveOrDiscard() {
-		if( hasChanged() && !askToSave("There are unsaved changes in your SQL", this::actionSave, this::hasChanged)) {
+		if( hasUnsavedEdits() && !askToSave("There are unsaved changes to your SQL, parameters or Replace entries",
+				this::actionSave, this::hasChanged)) {
 			return false;
 		}
 		for(LibraryPanel l : libraries) {
@@ -1271,6 +1272,8 @@ as line_chart by dt
 	private Object executeLock = new Object(); 
 	//private DefaultCompletionProvider provider;
 	private String originalText = "";
+	/** The parameters and Replace entries as last loaded or saved. */
+	private String originalSettings = "";
 	private JdbcParameterPanel jdbcParameterPanel;
 	private JButton execButton;
 	private JLabel colHeader;
@@ -1325,7 +1328,7 @@ as line_chart by dt
 					prefsx, config.getMaxRecent());
 			recentMenu.addActionListener(e -> {
 				if( e.getSource() instanceof FileSource ) {
-					if( hasChanged() && JOptionPane.showConfirmDialog(this," There are unsaved changes.\nDo you want to discard them?") != JOptionPane.OK_OPTION) {
+					if( hasUnsavedEdits() && JOptionPane.showConfirmDialog(this," There are unsaved changes.\nDo you want to discard them?") != JOptionPane.OK_OPTION) {
 						return;
 					}
 					file = (FileSource) e.getSource();
@@ -2505,6 +2508,7 @@ as line_chart by dt
 
 		jdbcParameterPanel = new JdbcParameterPanel(con.getName());
 		dashbordPanel.add(jdbcParameterPanel, BorderLayout.CENTER);
+		originalSettings = settingsText();
 
 
 		JPanel northPanel = new JPanel();
@@ -3353,6 +3357,7 @@ as line_chart by dt
 				throw new IOException("The file could not be written");
 			}
 			originalText = text;
+			originalSettings = settingsText();
 			setTitle(tmp.getName());
 		} catch (IOException e) {
 			logError(e, "Can't save to "+tmp);
@@ -3377,7 +3382,7 @@ as line_chart by dt
 
 	protected void actionOpen() {
 
-		if( hasChanged()) {
+		if( hasUnsavedEdits()) {
 			if( JOptionPane.showConfirmDialog(this," There are unsaved changes.\nDo you want to discard them?") != JOptionPane.OK_OPTION) {
 				return;
 			}
@@ -3424,6 +3429,7 @@ as line_chart by dt
 			}
 			originalText = buf.toString(); 
 			sqlEditorPane.setText(originalText);
+			originalSettings = settingsText();
 			file = tmp;
 			mntmRevertFile.setEnabled(true);
 
@@ -3771,7 +3777,22 @@ as line_chart by dt
 	}
 
 	private boolean hasChanged() {
-		return !originalText.equals(sqlEditorPane.getText());
+		return !originalText.equals(sqlEditorPane.getText())
+				|| !originalSettings.equals(settingsText());
+	}
+
+	/** hasChanged(), counting a value that is still being typed in a table. */
+	private boolean hasUnsavedEdits() {
+		jdbcParameterPanel.getJdbcParameterController().stopEditing();
+		jdbcParameterPanel.getJdbcMacroController().stopEditing();
+		return hasChanged();
+	}
+
+	/** What a SQL file holds besides the SQL. */
+	private String settingsText() {
+		return jdbcParameterPanel.getJdbcParameterController().asText()
+				+ MACRO_INDICATOR + "\n"
+				+ jdbcParameterPanel.getJdbcMacroController().asText();
 	}
 
 

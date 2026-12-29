@@ -104,4 +104,21 @@ public class JdbcParameterControllerTest {
 		assertEquals(java.sql.Timestamp.class, sent("DateTime", "12/28/2026 03:18:00.000").getClass());
 		assertEquals(java.sql.Time.class, sent("Time", "03:18:00.000").getClass());
 	}
+
+	@Test
+	public void textChangesWithTheTypeAndTheValue() {
+		JdbcParameterController controller = new JdbcParameterController();
+		assertEquals("", controller.asText());
+		controller.addParameter("String", "42");
+		String saved = controller.asText();
+		assertEquals("String~42\n", saved);
+
+		controller.list.get(0).setValue("43");
+		assertEquals("String~43\n", controller.asText());
+		controller.list.get(0).setValue("42");
+		assertEquals(saved, controller.asText());
+
+		controller.list.get(0).setType(JdbcParameterController.DATA_TYPE.Integer);
+		assertEquals("Integer~42\n", controller.asText());
+	}
 }

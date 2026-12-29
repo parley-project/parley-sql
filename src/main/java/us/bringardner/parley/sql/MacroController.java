@@ -228,7 +228,24 @@ public class MacroController extends JPanel {
 
 	}
 
+	/** Takes what is being typed in a cell, even if Enter was not pressed. */
+	void stopEditing() {
+		if( table.isEditing()) {
+			table.getCellEditor().stopCellEditing();
+		}
+	}
+
+	/** The entries as text, to tell whether they changed.  A cell being edited is left alone. */
+	String asText() {
+		StringBuilder ret = new StringBuilder();
+		for (SerchAndReplaceMacro m : list) {
+			ret.append(m.target).append('~').append(m.value).append('\n');
+		}
+		return ret.toString();
+	}
+
 	public SerchAndReplaceMacro[] getMacros() {
+		stopEditing();
 		return list.toArray(new SerchAndReplaceMacro[list.size()]);
 	}
 

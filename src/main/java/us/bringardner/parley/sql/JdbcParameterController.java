@@ -479,11 +479,24 @@ public class JdbcParameterController extends JPanel {
 
 	}
 
-	public Parameter[] getParameters() {
-		// keep what is being typed, even if Enter was not pressed
+	/** Takes what is being typed in a cell, even if Enter was not pressed. */
+	void stopEditing() {
 		if( table.isEditing()) {
 			table.getCellEditor().stopCellEditing();
 		}
+	}
+
+	/** The parameters as text, to tell whether they changed.  A cell being edited is left alone. */
+	String asText() {
+		StringBuilder ret = new StringBuilder();
+		for (Parameter p : list) {
+			ret.append(p).append('\n');
+		}
+		return ret.toString();
+	}
+
+	public Parameter[] getParameters() {
+		stopEditing();
 
 		Parameter[] ret = new Parameter[list.size()];
 
