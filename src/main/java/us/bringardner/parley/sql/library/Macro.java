@@ -27,6 +27,7 @@ public class Macro {
 	private String value;
 	private String description;
 	private String author; 
+	private String textAbove = "";
 	private List<String> parameters = new ArrayList<>();
 	
 	public Macro() {
@@ -34,17 +35,16 @@ public class Macro {
 	}
 	
 	public Macro(String text) {
-		int start = text.indexOf(COMMENT_START);
-		if( start >=0 ) {
-			int end = text.indexOf(COMMENT_END);
-			if( end > 0 ) {
-				description = text.substring(start+COMMENT_START.length(), end);
-			}
-		}
-		
-		start = text.indexOf("#macro");
+		int start = start(text);
 		if( start < 0 ) {
 			throw new IllegalArgumentException("text does not have a maro");
+		}
+		// the description is above the macro; ## and ** inside it are SQL
+		String above = text.substring(0, start);
+		int from = above.indexOf(COMMENT_START);
+		int to = above.lastIndexOf(COMMENT_END);
+		if( from >= 0 && to >= from+COMMENT_START.length() ) {
+			description = above.substring(from+COMMENT_START.length(), to);
 		}
 		
 		int[] close = findEnd(text, start);
@@ -73,6 +73,17 @@ public class Macro {
 		value = text.substring(end+1);
 	}
 	
+	/** Where the first #macro( that isn't commented out starts, or -1. */
+	static int start(String text) {
+		Matcher m = BLOCKS.matcher(text);
+		while( m.find() ) {
+			if( "macro".equals(m.group(1)) ) {
+				return m.start();
+			}
+		}
+		return -1;
+	}
+
 	/**
 	 * Finds the #end that closes the first block at or after from, stepping over the
 	 * blocks inside it.  Returns where that #end starts and where it stops, or null.
@@ -134,6 +145,13 @@ public class Macro {
 	}
 	public void setValue(String value) {
 		this.value = value;
+	}
+	/** What a library file has above the macro, apart from its description. */
+	public String getTextAbove() {
+		return textAbove;
+	}
+	void setTextAbove(String textAbove) {
+		this.textAbove = textAbove;
 	}
 	public String getDescription() {
 		return description;

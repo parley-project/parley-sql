@@ -51,9 +51,10 @@ public class LibraryPanel extends JPanel {
 
 	public void setFile(FileSource file) throws IOException {
 		this.file = file;
-		original = ParleySqlApplication.readFile(file);
-		library = new Library(file.getName(), original);
+		library = new Library(file.getName(), ParleySqlApplication.readFile(file));
 		updateMacroUi();
+		// as it would be saved, so a difference in layout alone isn't a change
+		original = library.toString();
 	}
 	
 	public Library getLibrary() {

@@ -19,6 +19,8 @@ public class Library {
 	 */
 	private String profileName;
 	private List<Macro> macros = new ArrayList<>();
+	// comments and anything else after the last macro
+	private String textBelow = "";
 	
 	public Library () {
 		
@@ -32,14 +34,42 @@ public class Library {
 		this(name);
 		// split after the #end that closes each macro, not after those inside it
 		int from = 0;
-		for(int[] end = Macro.findEnd(data, from); end != null; end = Macro.findEnd(data, from)) {
-			macros.add(new Macro(data.substring(from, end[1]).trim()));
-			from = end[1];
+		for(int[] end = Macro.findEnd(data, 0); end != null; end = Macro.findEnd(data, end[1])) {
+			String text = data.substring(from, end[1]);
+			int start = Macro.start(text);
+			// a block that isn't in a macro stays with the text around it
+			if( start >= 0 ) {
+				add(text, start);
+				from = end[1];
+			}
 		}
-		String rest = data.substring(from).trim();
-		if( !rest.isEmpty()) {
-			macros.add(new Macro(rest+"#end"));
+		String rest = data.substring(from);
+		int start = Macro.start(rest);
+		if( start >= 0 ) {
+			// the #end is missing
+			add(rest.stripTrailing()+"#end", start);
+		} else {
+			textBelow = rest.strip();
 		}
+	}
+
+	/** Adds the macro that starts at start, keeping what is written above it. */
+	private void add(String text, int start) {
+		String above = text.substring(0, start);
+		String description = "";
+		// the ##description** is the one that ends its line, nearest the macro
+		int end = above.lastIndexOf("**");
+		int from = end < 2 ? -1 : above.lastIndexOf("##", end-2);
+		if( from >= 0 ) {
+			int newLine = above.indexOf('\n', end);
+			if( above.substring(end+2, newLine < 0 ? above.length() : newLine).isBlank()) {
+				description = above.substring(from, end+2)+"\n";
+				above = above.substring(0, from)+above.substring(end+2);
+			}
+		}
+		Macro macro = new Macro(description+text.substring(start));
+		macro.setTextAbove(above.strip());
+		macros.add(macro);
 	}
 	
 	
@@ -79,6 +109,9 @@ public class Library {
 	public String toString() {
 		StringBuilder ret = new StringBuilder();
 		for (Macro macro : macros) {
+			if( !macro.getTextAbove().isEmpty()) {
+				ret.append(macro.getTextAbove()).append('\n');
+			}
 			String nm = macro.getName();
 			if( nm != null ) {
 				nm = nm.trim();
@@ -88,7 +121,9 @@ public class Library {
 				}
 			}
 		}
-		
+		if( !textBelow.isEmpty()) {
+			ret.append(textBelow).append('\n');
+		}
 		return ret.toString();
 	}
 	
