@@ -54,6 +54,13 @@ public class KeepaliveEditDialog extends JDialog {
 	 * Create the dialog.
 	 */
 	public KeepaliveEditDialog() {
+		// the window's close button is a cancel, not an OK
+		addWindowListener(new java.awt.event.WindowAdapter() {
+			@Override
+			public void windowClosing(java.awt.event.WindowEvent e) {
+				cancel = true;
+			}
+		});
 		setBounds(100, 100, 646, 372);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -140,6 +147,8 @@ public class KeepaliveEditDialog extends JDialog {
 	public void showDialog(JarFileProfile profile) {
 		spinner.setValue(profile.getKeepAliveTimeInSeconds()/60);
 		dtrpnSelect.setText(profile.getKeepAliveSQL());
+		cancel = false;
+		save = false;
 		setModal(true);
 		setVisible(true);
 		if( !cancel) {

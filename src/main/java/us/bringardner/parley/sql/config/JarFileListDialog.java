@@ -92,6 +92,13 @@ public class JarFileListDialog extends JDialog {
 	public JarFileListDialog() {
 		setSize(400, 400);
 		setModal(true);
+		// the window's close button is a cancel, not an OK
+		addWindowListener(new java.awt.event.WindowAdapter() {
+			@Override
+			public void windowClosing(java.awt.event.WindowEvent e) {
+				cancel = true;
+			}
+		});
 		setLocationRelativeTo(null);
 		//setAlwaysOnTop(true);
 		getContentPane().setLayout(new BorderLayout());
