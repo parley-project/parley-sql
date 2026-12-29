@@ -2,6 +2,7 @@ package us.bringardner.parley.sql.library;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeFalse;
 
@@ -9,6 +10,8 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.GraphicsEnvironment;
 import java.io.File;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +32,17 @@ public class LibraryPanelTest {
 				fields((Container)component, found);
 			}
 		}
+	}
+
+	@Test
+	public void aFailedWriteIsNotTakenForSaved() {
+		OutputStream full = new OutputStream() {
+			@Override
+			public void write(int b) throws IOException {
+				throw new IOException("disk full");
+			}
+		};
+		assertThrows(IOException.class, () -> LibraryPanel.write("text", full));
 	}
 
 	@Test

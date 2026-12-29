@@ -1,6 +1,8 @@
 package us.bringardner.parley.sql;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
 import java.util.regex.Pattern;
@@ -45,6 +47,20 @@ public class SqlExpanderTest {
 	public void replacementMayUseAGroup() {
 		assertEquals("b.a $3", SqlExpander.replace(Pattern.compile("(a)\\.(b)"), "a.b", "$2.$1 $3"));
 		assertEquals("[x1]", SqlExpander.replace(Pattern.compile("(?<n>\\d)"), "[1]", "x${n}"));
+	}
+
+	@Test
+	public void includesThatGoRoundInACircleAreReported() {
+		for(String[] files : new String[][] {{"--Include(a)", "--Include(a)"}, {"--Include(b)", "--Include(a)"}}) {
+			IOException e = assertThrows(IOException.class,
+					() -> SqlExpander.include("--Include(a)", name -> name.equals("a") ? files[0] : files[1]));
+			assertTrue(e.getMessage(), e.getMessage().contains("circle: a -> "));
+		}
+	}
+
+	@Test
+	public void theSameFileMayBeIncludedTwice() throws IOException {
+		assertEquals("a\n a\n", expand("--Include(a) --Include(a)"));
 	}
 
 	@Test

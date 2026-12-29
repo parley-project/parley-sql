@@ -262,22 +262,20 @@ public class LibraryPanel extends JPanel {
 		if( file == null ) {
 			actionSaveAs();
 		} else {
-			OutputStream out = null;
 			try {
-				out = new BufferedOutputStream(file.getOutputStream());
 				String txt = library.toString();
-				out.write(txt.getBytes());
+				write(txt, file.getOutputStream());
 				original = txt;
 			} catch (Exception e) {
 				JOptionPane.showMessageDialog(this,e.getMessage(),"",JOptionPane.ERROR_MESSAGE);
-			} finally {
-				if( out != null ) {
-					try {
-						out.close();
-					} catch (Exception e2) {
-					}
-				}
 			}
+		}
+	}
+
+	/** Writes and closes. What is buffered is only written by the close, so its errors count too. */
+	static void write(String text, OutputStream stream) throws IOException {
+		try (OutputStream out = new BufferedOutputStream(stream)) {
+			out.write(text.getBytes());
 		}
 	}
 

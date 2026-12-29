@@ -119,6 +119,7 @@ import org.fife.ui.rsyntaxtextarea.folding.CurlyFoldParser;
 import org.fife.ui.rsyntaxtextarea.folding.FoldParserManager;
 import org.fife.ui.rtextarea.RTextScrollPane;
 
+import us.bringardner.swing.find.FindPanel;
 import us.bringardner.parley.simplechart.DefaultSampleLabelRenderer;
 import us.bringardner.parley.simplechart.DefaultXLabelRenderer;
 import us.bringardner.parley.simplechart.DefaultYLabelRenderer;
@@ -448,6 +449,8 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 		ArrayList<Object[]> myrows;
 		// for a chart, when the result can't be read a second time
 		ChartData chartData;
+		// the most rows that were read, when there may have been more; 0 otherwise
+		int limitedTo;
 		// read by shouldExecute() on the event thread while the query is still running
 		volatile Statement stmt;
 		// set by the event thread when the user cancels this execution
@@ -538,6 +541,8 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 							}
 
 							chartData = ChartData.columnsOf(rmd);
+							// not every driver heeds setMaxRows
+							int limit = Configuration.getInstance().getMaxRows();
 							do {
 								Object [] cols = new Object[myheaders.length];
 
@@ -559,6 +564,10 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 								myrows.add(cols);
 								chartData.add(cols);
 								cols[0]= (myrows.size());
+								if( myrows.size() == limit ) {
+									limitedTo = limit;
+									break;
+								}
 							} while(rs.next());
 
 						} 
@@ -624,15 +633,15 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 
 		/** Bound the rows the driver has to buffer for the paging table. */
 		private void applyRowLimit(Statement stmt) {
+			int limit = Configuration.getInstance().getMaxRows();
 			if( tmodel instanceof PagingModel ) {
-				int limit = Configuration.getInstance().getMaxRows();
 				((PagingModel)tmodel).setRowLimit(limit);
-				if( limit > 0 ) {
-					try {
-						stmt.setMaxRows(limit);
-					} catch (Exception e) {
-						// driver doesn't support it; fall back to unlimited
-					}
+			}
+			if( limit > 0 ) {
+				try {
+					stmt.setMaxRows(limit);
+				} catch (Exception e) {
+					// driver doesn't support it; fall back to unlimited
 				}
 			}
 		}
@@ -1638,7 +1647,15 @@ as line_chart by dt
 
 		tabbedPane = new JTabbedPane();
 		// the find bar is above the editor, and hidden until it is asked for
-		findPanel = new FindPanel(sqlEditorPane);
+		findPanel = new FindPanel(sqlEditorPane, changes -> {
+			// so that one Undo takes back a Replace All
+			sqlEditorPane.beginAtomicEdit();
+			try {
+				changes.run();
+			} finally {
+				sqlEditorPane.endAtomicEdit();
+			}
+		});
 		JPanel editorPanel = new JPanel(new BorderLayout());
 		editorPanel.add(findPanel, BorderLayout.NORTH);
 		editorPanel.add(rsp, BorderLayout.CENTER);
@@ -3630,6 +3647,10 @@ as line_chart by dt
 		tmodel.fireTableDataChanged();
 		setColumnWidths(mySql);
 		setPaging();
+		if( !(tmodel instanceof PagingModel) ) {
+			// a paged result says this with its page number
+			messageLabel.setText(result != null && result.limitedTo > 0 ? "Limited to first "+result.limitedTo+" rows" : "");
+		}
 
 		final Date date = new Date(System.currentTimeMillis()-start);
 		updateRuntime(date,fmt,result);
