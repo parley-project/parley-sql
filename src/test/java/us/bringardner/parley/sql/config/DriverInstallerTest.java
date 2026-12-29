@@ -99,15 +99,15 @@ public class DriverInstallerTest {
 	public void registerRepairsAnEntryWhoseJarIsGone() throws IOException {
 		FileSource jar = DriverInstaller.download(SOMEWHERE, "d.jar", ABC, dir(), serving("abc"));
 		JarFile broken = new JarFile();
-		broken.setName("SQLite");
+		broken.setName("PostgreSQL");
 		broken.setPath(temp.getRoot().getAbsolutePath() + "/nothing.jar");
 		List<JarFile> jars = new ArrayList<>();
 		jars.add(broken);
 
-		DriverInstaller.register(jars, DriverCatalog.SQLITE, jar);
+		DriverInstaller.register(jars, DriverCatalog.POSTGRESQL, jar);
 		assertEquals(1, jars.size());
 		assertEquals(jar.getAbsolutePath(), broken.getPath());
-		assertEquals("org.sqlite.JDBC", broken.getDriver());
+		assertEquals("org.postgresql.Driver", broken.getDriver());
 	}
 
 	@Test

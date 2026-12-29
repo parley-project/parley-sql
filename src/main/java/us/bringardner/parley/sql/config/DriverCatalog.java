@@ -23,11 +23,7 @@ public enum DriverCatalog {
 	SQLSERVER("SQL Server", "com/microsoft/sqlserver/mssql-jdbc", "mssql-jdbc", "13.6.3.jre11",
 			"68d62bf746aebd53379d85d98dcf52f71c1ea959341f3e649bd15eedd43964a6",
 			"com.microsoft.sqlserver.jdbc.SQLServerDriver",
-			"jdbc:sqlserver://localhost:1433;databaseName=database"),
-	SQLITE("SQLite", "org/xerial/sqlite-jdbc", "sqlite-jdbc", "3.55.0.0",
-			"e3c658125a6faf6399baa84bb4418c739f4eab8266be9648c0c1a0df97ec2c0f",
-			"org.sqlite.JDBC",
-			"jdbc:sqlite:/path/to/database.db");
+			"jdbc:sqlserver://localhost:1433;databaseName=database");
 
 	private static final String REPOSITORY = "https://repo1.maven.org/maven2/";
 

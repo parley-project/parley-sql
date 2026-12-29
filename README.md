@@ -38,7 +38,7 @@ Formerly JdbcTool.
 
 - SQL formatting, query history and recent files
 - Saved connections, with passwords in an encrypted keystore
-- Drivers for MySQL, MariaDB, PostgreSQL, SQL Server and SQLite downloaded on first use;
+- Drivers for MySQL, MariaDB, PostgreSQL and SQL Server downloaded on first use;
   other drivers can be added by hand
 
 ## Build
