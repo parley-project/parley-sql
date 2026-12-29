@@ -145,6 +145,7 @@ import us.bringardner.parley.files.swing.RecentFileMenu;
 import us.bringardner.parley.core.BuildInfo;
 import us.bringardner.parley.core.NamedExecutors;
 import us.bringardner.parley.core.NamedThreadFactory;
+import us.bringardner.swing.progress.ProgressMonitorUpdater;
 
 public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 
@@ -2911,6 +2912,8 @@ as line_chart by dt
 			final ProgressMonitor monitor = new ProgressMonitor(this,"","",0,max);
 			monitor.setMillisToDecideToPopup(1000);
 			monitor.setProgress(0);
+			// the export runs in the background; the window may only be changed from the UI thread
+			final ProgressMonitorUpdater progress = new ProgressMonitorUpdater(monitor);
 
 			Background.run(new Runnable() {
 
@@ -2926,11 +2929,12 @@ as line_chart by dt
 						synchronized (pm.getCursorLock()) {
 							CsvExporter.writeAll(rs, out, row -> {
 								if( row % inc == 0 || row == 1) {
-									monitor.setProgress(row);
+									progress.setProgress(row);
 									double per = ((double)row / (double)max) * 100.0;
-									monitor.setNote(String.format("%2.0f%%",per));
+									String note = String.format("%2.0f%%",per);
+									SwingUtilities.invokeLater(() -> monitor.setNote(note));
 								}
-								return !monitor.isCanceled();
+								return !progress.isCanceled();
 							});
 						}
 
@@ -2938,7 +2942,7 @@ as line_chart by dt
 						logError(e, "");
 					} finally {
 						closeExport(out, name);
-						monitor.close();
+						SwingUtilities.invokeLater(monitor::close);
 					}
 				}
 			});
