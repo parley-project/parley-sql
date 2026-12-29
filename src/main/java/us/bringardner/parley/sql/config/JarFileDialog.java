@@ -1,5 +1,7 @@
 package us.bringardner.parley.sql.config;
 
+import us.bringardner.parley.sql.Popups;
+
 import javax.swing.JOptionPane;
 import us.bringardner.parley.sql.FileDialogs;
 import us.bringardner.parley.files.FileSource;
@@ -196,14 +198,9 @@ public class JarFileDialog extends JDialog {
 			});
 
 			pu.add(i2);
-			list.addMouseListener(new MouseAdapter() {
-				@Override
-				public void mouseClicked(MouseEvent e) {
-					if( e.getButton() == MouseEvent.BUTTON3) {
-						MouseEvent evt = SwingUtilities.convertMouseEvent(e.getComponent(), e, JarFileDialog.this);
-						pu.show(JarFileDialog.this, evt.getX(),evt.getY());
-					}
-				}
+			Popups.onMenuClick(list, e -> {
+				MouseEvent evt = SwingUtilities.convertMouseEvent(e.getComponent(), e, JarFileDialog.this);
+				pu.show(JarFileDialog.this, evt.getX(),evt.getY());
 			});
 		}
 

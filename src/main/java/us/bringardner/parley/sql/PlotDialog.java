@@ -6,6 +6,8 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
@@ -215,7 +217,10 @@ public class PlotDialog extends JDialog {
 	 * Create the dialog.
 	 */
 	public PlotDialog() {
-		setBounds(100, 100, 2000, 847);
+		// as large as this, but no larger than the screen
+		Rectangle screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+		setSize(Math.min(2000, screen.width), Math.min(847, screen.height));
+		setLocation(screen.x+(screen.width-getWidth())/2, screen.y+(screen.height-getHeight())/2);
 		getContentPane().setLayout(new BorderLayout());
 
 		Series s = createRandomDateSeries("Price");

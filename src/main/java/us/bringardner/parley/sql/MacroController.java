@@ -203,14 +203,9 @@ public class MacroController extends JPanel {
 		pu.add(i1);
 		pu.add(i2);
 		pu.add(i3);
-		table.addMouseListener(new MouseAdapter() {
-			@Override
-			public void mouseClicked(MouseEvent e) {
-				if( e.getButton() == 3 ) {
-					MouseEvent evt = SwingUtilities.convertMouseEvent(e.getComponent(), e, MacroController.this);
-					pu.show(MacroController.this, evt.getX(),evt.getY());
-				}
-			}
+		Popups.onMenuClick(table, e -> {
+			MouseEvent evt = SwingUtilities.convertMouseEvent(e.getComponent(), e, MacroController.this);
+			pu.show(MacroController.this, evt.getX(),evt.getY());
 		});
 
 	}

@@ -134,6 +134,7 @@ import us.bringardner.parley.sql.config.JarFileProfileDialog;
 import us.bringardner.parley.sql.config.PasswordStore;
 import us.bringardner.parley.sql.database.Column;
 import us.bringardner.parley.sql.database.ColumnMutableTreeNode;
+import us.bringardner.parley.sql.database.CreateTable;
 import us.bringardner.parley.sql.database.DatabaseMutableTreeNode;
 import us.bringardner.parley.sql.database.SchemaMutableTreeNode;
 import us.bringardner.parley.sql.database.SqlNames;
@@ -731,7 +732,7 @@ public class ParleySqlApplication extends JFrame implements ClipboardOwner {
 				}
 
 				if( index > 0 ) {
-					if ( SwingUtilities.isRightMouseButton ( e ) )
+					if ( e.isPopupTrigger() || SwingUtilities.isRightMouseButton ( e ) )
 					{
 						final JPopupMenu popupMenu = new JPopupMenu ();
 
@@ -1820,17 +1821,7 @@ as line_chart by dt
 			}
 		});
 
-		table.addMouseListener(new MouseAdapter() {
-			@Override
-			public void mousePressed(MouseEvent e) {
-				//System.out.println("pressedget Button="+e.getButton());
-
-			}
-
-			@Override
-			public void mouseReleased(MouseEvent e) {
-				//System.out.println("relesed getButton="+e.getButton());
-				if( e.getButton() == 3 ) {
+		Popups.onMenuClick(table, e -> {
 					MouseEvent evt = SwingUtilities.convertMouseEvent(e.getComponent(), e, ParleySqlApplication.this);
 					if (tmodel instanceof PagingModel) {
 						PagingModel pm = (PagingModel) tmodel;
@@ -1843,15 +1834,6 @@ as line_chart by dt
 						}
 					}
 					pu.show(ParleySqlApplication.this, evt.getX(),evt.getY());
-				}
-			}
-
-
-			@Override
-			public void mouseClicked(MouseEvent e) {
-				//System.out.println("mouse getButton="+e.getButton());
-
-			}
 		});
 
 		table.setFillsViewportHeight(true);
@@ -2410,35 +2392,7 @@ as line_chart by dt
 									}
 
 								} else {
-									buff.append("CREATE TABLE  "+names.name(table.getName())+" (");
-
-									for (int idx=0,sz=cols.size(); idx < sz; idx++) {
-										Column col = cols.get(idx);
-										if( idx > 0 ) {
-											buff.append(',');
-										}
-
-										String size = "";
-										if( col.getTypeName().equals("decimal") || col.getTypeName().equals("char")) {
-											size = "("+col.getSize();
-											int prec = col.getPrecision();
-
-											if( prec > 0 ) {
-												size += ","+prec;
-											}
-											size +=")";
-										}
-										buff.append("\n\t"+names.name(col.getName())+" "+col.getTypeName()+""+size+" ");
-										if(col.isPK() || !col.isNullable()) {
-											buff.append(" NOT NULL ");
-										}
-										if( col.isPK()) {
-											buff.append(" PRIMARY KEY");
-										}
-
-									}
-
-									buff.append("\n )\n");
+									buff.append(CreateTable.of(table, names));
 
 								}
 							} else if (comp instanceof ColumnMutableTreeNode) {
@@ -2471,11 +2425,7 @@ as line_chart by dt
 
 		final JPopupMenu autoMenu = new JPopupMenu();
 
-		databaseTree.addMouseListener(new MouseAdapter() {
-			@Override
-			public void mouseClicked(MouseEvent e) {
-				super.mouseClicked(e);
-				if( e.getButton() == 3 ) {
+		Popups.onMenuClick(databaseTree, e -> {
 
 					autoMenu.removeAll();
 					int x = e.getX();
@@ -2503,8 +2453,8 @@ as line_chart by dt
 							final boolean isAuto = autoCompleteTables.contains(t.getFullName());
 
 
-							JMenuItem item = new JMenuItem(isAuto ?"Remove from auto complete":"Add to auto complete");
-							item.addActionListener(new ActionListener() {
+							JMenuItem autoItem = new JMenuItem(isAuto ?"Remove from auto complete":"Add to auto complete");
+							autoItem.addActionListener(new ActionListener() {
 
 								@Override
 								public void actionPerformed(ActionEvent e) {
@@ -2530,14 +2480,12 @@ as line_chart by dt
 
 								}
 							});
-							autoMenu.add(item);
+							autoMenu.add(autoItem);
 						}
 					}
 					if( autoMenu.getComponentCount() > 0 ) {
 						autoMenu.show(databaseTree, x, y);
 					}
-				}				
-			}
 		});
 
 		scrollPane.setViewportView(databaseTree);

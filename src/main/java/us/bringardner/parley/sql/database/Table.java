@@ -46,7 +46,8 @@ public class Table {
 		if( primaryKey == null ) {
 			synchronized (this) {
 				if( primaryKey == null ) {
-					List<Column> tmp = new ArrayList<Column>();
+					// by position in the key; the driver gives them by name
+					Map<Integer,Column> tmp = new TreeMap<>();
 					DatabaseMetaData md = schema.getProfile().getMetaData();
 					ResultSet rs=null;
 					try {
@@ -65,7 +66,7 @@ public class Table {
 								String name = rs.getString("COLUMN_NAME");
 								Column c = getColumn(name);
 								if( c != null ) {
-									tmp.add(c);
+									tmp.put(rs.getInt("KEY_SEQ"), c);
 								}
 								
 							} while(rs.next());
@@ -81,7 +82,7 @@ public class Table {
 							}
 						}
 					}
-					primaryKey = tmp;
+					primaryKey = new ArrayList<>(tmp.values());
 				}
 			}
 		}

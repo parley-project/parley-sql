@@ -1,5 +1,7 @@
 package us.bringardner.parley.sql.config;
 
+import us.bringardner.parley.sql.Popups;
+
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
@@ -144,14 +146,9 @@ public class JarFileListDialog extends JDialog {
 			contentPanel.add(scrollPane, BorderLayout.CENTER);
 			{
 				table = new JTable(tmodel);
-				table.addMouseListener(new MouseAdapter() {
-					@Override
-					public void mouseClicked(MouseEvent e) {
-						if( e.getButton() == MouseEvent.BUTTON3) {
-							MouseEvent evt = SwingUtilities.convertMouseEvent(e.getComponent(), e, JarFileListDialog.this);
-							pu.show(JarFileListDialog.this, evt.getX(),evt.getY());
-						}
-					}
+				Popups.onMenuClick(table, e -> {
+					MouseEvent evt = SwingUtilities.convertMouseEvent(e.getComponent(), e, JarFileListDialog.this);
+					pu.show(JarFileListDialog.this, evt.getX(),evt.getY());
 				});
 				scrollPane.setViewportView(table);
 			}
