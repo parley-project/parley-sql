@@ -59,6 +59,9 @@
 				<artifactId>maven-dependency-plugin</artifactId>
 				<executions>
 					<execution>
+						<!-- Eclipse skips this: with the other Parley projects open they are folders,
+						     not jars, and the copy fails. Maven on the command line still runs it. -->
+						<?m2e ignore?>
 						<phase>package</phase>
 						<goals>
 							<goal>copy-dependencies</goal>
