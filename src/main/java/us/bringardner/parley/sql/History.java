@@ -16,6 +16,9 @@ public class History {
 	private static final char LINE_SEPERATOR = '`';
 	private static final char NEW_LINE = '\n';
 	public static final char EOT = (char)3;
+	// starts a line saved with SavedText: earlier files used a ` for a line break,
+	// which also broke any ` in the SQL
+	private static final char ESCAPED = (char)2;
 	
 	static final String HOME = System.getProperty("user.home")+"/.jdbctool";
 
@@ -82,7 +85,11 @@ public class History {
 						mx = Integer.parseInt(line);
 						maxHistory = mx;
 					} else {
-						line = line.replace(LINE_SEPERATOR, NEW_LINE);
+						if( line.length() > 0 && line.charAt(0) == ESCAPED ) {
+							line = SavedText.unescape(line.substring(1));
+						} else {
+							line = line.replace(LINE_SEPERATOR, NEW_LINE);
+						}
 						int eot = line.indexOf(History.EOT);
 						if( eot >= 0 ) {
 							String str = line.substring(eot+1);
@@ -150,7 +157,7 @@ public class History {
 			out.println(""+maxHistory);
 			for(String val : history) {
 				int [] colWidths = widths.get(val.hashCode()); 
-				val = val.replace(NEW_LINE, LINE_SEPERATOR).replace('\r', ' ');
+				val = ESCAPED + SavedText.escape(val.replace('\r', ' '));
 				
 				if( colWidths !=null && colWidths.length>0) {
 					val = append(val, colWidths);

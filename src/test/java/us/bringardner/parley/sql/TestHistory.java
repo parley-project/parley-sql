@@ -314,6 +314,26 @@ public class TestHistory {
 	}
 	
 	@Test
+	public void backticksAndBackslashesComeBack() throws Exception {
+		String name = "history_as_typed";
+		File file = new File(History.HOME, name);
+		file.deleteOnExit();
+		String sql = "select `id`\n\tfrom t where a = 'c:\\new\\t~'";
+		History history = new History(name);
+		history.addOrUpdate(sql);
+		history.setWidths(sql, new int[] {1, 200});
+		history.save();
+
+		History read = new History(name);
+		assertEquals(sql, read.getHistory().get(0));
+		assertEquals(200, read.getColWidths(sql)[1]);
+
+		// written the old way
+		Files.writeString(file.toPath(), "100\nselect 1`from t\n");
+		assertEquals("select 1\nfrom t", new History(name).getHistory().get(0));
+	}
+
+	@Test
 	public void test() {
 		if( dataDir == null ) {
 			fail("dataDir is not set");
