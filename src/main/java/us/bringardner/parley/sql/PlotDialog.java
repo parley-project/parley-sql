@@ -11,12 +11,9 @@ import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Types;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -72,55 +69,6 @@ public class PlotDialog extends JDialog {
 	public enum ChartType {Line,Bar,Pie};
 
 
-	public final static String usage_query = "\n"
-			+ "\n"
-			+ "SELECT  concat(\n"
-			+ "		\n"
-			+ "		HomeAutomation.device.name,\n"
-			+ "		\n"
-			+ "		\n"
-			+ "		'(',\n"
-			+ "		HomeAutomation.electric_usage.channelNum,\n"
-			+ "		')',\n"
-			+ "		 (\n"
-			+ "			select ifnull( HomeAutomation.channel.name ,'')\n"
-			+ "			from HomeAutomation.channel\n"
-			+ "			where HomeAutomation.channel.deviceGid = HomeAutomation.electric_usage.deviceGid\n"
-			+ "				and HomeAutomation.channel.channelNum = HomeAutomation.electric_usage.channelNum\n"
-			+ "		)\n"
-			+ "	) as deviceName,\n"
-			+ "	max(HomeAutomation.electric_usage.date_time) as dt,\n"
-			+ "	\n"
-			+ "	month(HomeAutomation.electric_usage.date_time) as month,\n"
-			+ "	year(HomeAutomation.electric_usage.date_time) as year,\n"
-			+ "	day(HomeAutomation.electric_usage.date_time) as day,\n"
-			+ "	\n"
-			+ "	sum((amount*(select HomeAutomation.channel.channelMultiplier \n"
-			+ "		from HomeAutomation.channel\n"
-			+ "		where HomeAutomation.channel.deviceGid = HomeAutomation.electric_usage.deviceGid\n"
-			+ "			and HomeAutomation.channel.channelNum = HomeAutomation.electric_usage.channelNum\n"
-			+ "	)*60)) as amount\n"
-			+ "	\n"
-			+ "FROM HomeAutomation.electric_usage,HomeAutomation.device\n"
-			+ "where  HomeAutomation.device.deviceGid  = HomeAutomation.electric_usage.deviceGid\n"
-			+ "	and HomeAutomation.electric_usage.scaleid = 2\n"
-			+ "	and HomeAutomation.electric_usage.amount > 0\n"
-			+ "	and HomeAutomation.electric_usage.date_time > timestamp('2024-03-05 17:00:00')\n"
-			+ "	/*and HomeAutomation.electric_usage.date_time between timestamp('2024-03-05 00:00:00') and timestamp('2024-03-06 00:00:00') */\n"
-			+ "	and HomeAutomation.electric_usage.channelNum != '1,2,3'\n"
-			+ "	\n"
-			+ "group by \n"
-			+ "		year,month,day,\n"
-			+ "		HomeAutomation.electric_usage.deviceGid,		\n"
-			+ "		HomeAutomation.electric_usage.channelNum\n"
-			+ "		\n"
-			+ "		\n"
-			+ "order by  \n"
-			+ "		dt,year,month,day,\n"
-			+ "		HomeAutomation.electric_usage.deviceGid,\n"
-			+ "		HomeAutomation.electric_usage.channelNum \n"
-			+ "	"
-			+ "";
 
 	private static final long serialVersionUID = 1L;
 
@@ -244,30 +192,6 @@ public class PlotDialog extends JDialog {
 	/**
 	 * Launch the application.
 	 */
-	public static void main(String[] args) {
-		try {
-			PlotDialog dialog = new PlotDialog();
-			dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-			Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/test?serverTimezone=EST&useSSL=false&autoReconnect=true", "user", System.getenv("JDBCTOOL_TEST_PASSWORD"));
-			Statement stmt = con.createStatement();
-			ResultSet rs = stmt.executeQuery(usage_query);
-			Map<Integer,Integer> f1 = new HashMap<Integer, Integer>();
-			f1.put(1,6);
-			PlotContext ctx = new PlotContext();
-			ctx.type = ChartType.Pie;
-			ctx.name = "deviceName";
-			ctx.data = "amount";
-			ctx.yaxis = "dt";
-			//ctx.yformat = new  CurrencyYLabelRenderer();
-
-
-			dialog.showDialog(rs,ctx);
-
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
-
 	private static Series createRandomDateSeries(String name) {
 		//SimpleDateFormat fmt = new SimpleDateFormat("yyyy-dd-MM HH:mm");
 		Series ret = new Series(name);

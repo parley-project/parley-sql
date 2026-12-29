@@ -5,12 +5,9 @@ import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,38 +33,6 @@ public class SelectPlotFromRsDialog extends JDialog {
 
 	private static final long serialVersionUID = 1L;
 	private final JPanel contentPanel = new JPanel();
-	private static String query = "\n"
-			+ "SELECT  concat(\n"
-			+ "		\n"
-			+ "		HomeAutomation.device.name,\n"
-			+ "		\n"
-			+ "		\n"
-			+ "		'(',\n"
-			+ "		HomeAutomation.electric_usage.channelNum,\n"
-			+ "		')',\n"
-			+ "		 (\n"
-			+ "			select ifnull( HomeAutomation.channel.name ,'')\n"
-			+ "			from HomeAutomation.channel\n"
-			+ "			where HomeAutomation.channel.deviceGid = HomeAutomation.electric_usage.deviceGid\n"
-			+ "				and HomeAutomation.channel.channelNum = HomeAutomation.electric_usage.channelNum\n"
-			+ "		)\n"
-			+ "	) as deviceName,\n"
-			+ "	(HomeAutomation.electric_usage.date_time) as dt,\n"
-			+ "	((amount)) as amount\n"
-			+ "	\n"
-			+ "FROM HomeAutomation.electric_usage,HomeAutomation.device\n"
-			+ "where  HomeAutomation.device.deviceGid  = HomeAutomation.electric_usage.deviceGid\n"
-			+ "	and HomeAutomation.electric_usage.scaleid = 2\n"
-			+ "	and HomeAutomation.electric_usage.amount > 0\n"
-			+ "	and HomeAutomation.electric_usage.date_time = timestamp('2024-03-12 00:00:00') \n"
-			+ "	and HomeAutomation.electric_usage.channelNum != '1,2,3'\n"
-			+ "		\n"
-			+ "group by \n"
-			+ "		HomeAutomation.electric_usage.date_time,\n"
-			+ "		HomeAutomation.electric_usage.deviceGid,		\n"
-			+ "		HomeAutomation.electric_usage.channelNum\n"
-			+ "		\n"
-			+ "		";
 	private JTable table;
 	enum FieldType {
 		SelectOne("SelectOne"), NameField("Series name"), DataField("Values"), YAxisField("Bottom axis (X)");
@@ -105,21 +70,6 @@ public class SelectPlotFromRsDialog extends JDialog {
 	/**
 	 * Launch the application.
 	 */
-	public static void main(String[] args) {
-		try {
-			SelectPlotFromRsDialog dialog = new SelectPlotFromRsDialog();
-			dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
-			Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/test?serverTimezone=EST&useSSL=false&autoReconnect=true", "user", System.getenv("JDBCTOOL_TEST_PASSWORD"));
-			Statement stmt = con.createStatement();
-			ResultSet rs = stmt.executeQuery(query);			
-			PlotContext res = dialog.showDialog(rs);
-			System.out.println("res="+res);
-			
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
-
 	DefaultTableModel model = new DefaultTableModel() {
 		private static final long serialVersionUID = 1L;
 
